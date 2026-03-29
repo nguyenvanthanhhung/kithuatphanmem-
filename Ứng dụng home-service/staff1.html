@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhân viên - HomeService</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Staff Page Specific Styles */
+        .staff-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 20px;
+        }
+
+        .staff-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .staff-header h1 {
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .staff-header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+        }
+
+        /* Search and Filter Bar */
+        .staff-toolbar {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-wrapper {
+            flex: 2;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.2rem;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .search-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-wrapper {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .filter-wrapper select {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            transition: all 0.3s;
+        }
+
+        .filter-wrapper select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .filter-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+        .clear-filter {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .clear-filter:hover {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        /* Results info */
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .results-count {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .sort-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sort-wrapper select {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .sort-wrapper select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        /* Vertical Staff Cards */
+        .staff-vertical-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .staff-vertical-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border-left: 5px solid transparent;
+        }
+
+        .staff-vertical-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 20px 40px rgba(40, 167, 69, 0.2);
+            border-left-color: #28a745;
+        }
+
+        .staff-vertical-card.featured {
+            background: linear-gradient(135deg, #ffffff, #f0fff4);
+            border: 2px solid #28a745;
+        }
+
+        .staff-vertical-card.featured::before {
+            content: '⭐ Nhân viên xuất sắc';
+            position: absolute;
+            top: 20px;
+            right: -30px;
+            background: #28a745;
+            color: white;
+            padding: 5px 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);
+        }
+
+        .staff-avatar-large {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            color: white;
+            flex-shrink: 0;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+            border: 4px solid white;
+        }
+
+        .staff-vertical-card:hover .staff-avatar-large {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .staff-content {
+            flex: 1;
+        }
+
+        .staff-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .staff-header h3 {
+            font-size: 1.5rem;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .staff-specialty {
+            padding: 5px 15px;
+            background: #e8f5e9;
+            color: #28a745;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .staff-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .staff-meta {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .meta-item i {
+            color: #28a745;
+            font-size: 1.1rem;
+        }
+
+        .meta-item strong {
+            color: #28a745;
+            font-size: 1.1rem;
+            margin-right: 3px;
+        }
+
+        .rating-stars {
+            color: #ffd700;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+
+        .staff-skills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .skill-tag {
+            padding: 4px 12px;
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .skill-tag i {
+            color: #28a745;
+            font-size: 0.8rem;
+        }
+
+        .staff-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .staff-experience {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #28a745;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .staff-experience i {
+            font-size: 1.2rem;
+        }
+
+        .staff-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-view-profile {
+            padding: 10px 25px;
+            background: white;
+            border: 2px solid #28a745;
+            color: #28a745;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-view-profile:hover {
+            background: #28a745;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-book-staff {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-book-staff:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.busy {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.off {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 20px;
+        }
+
+        .no-results-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .no-results h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .no-results p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .btn-reset {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .page-btn {
+            width: 45px;
+            height: 45px;
+            border: none;
+            background: white;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .page-btn:hover {
+            background: #28a745;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .page-btn.active {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading skeleton */
+        .skeleton-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            animation: pulse 1.5s infinite;
+        }
+
+        .skeleton-avatar {
+            width: 120px;
+            height: 120px;
+            background: #e0e0e0;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .skeleton-content {
+            flex: 1;
+        }
+
+        .skeleton-line {
+            height: 20px;
+            background: #e0e0e0;
+            margin-bottom: 10px;
+            border-radius: 10px;
+        }
+
+        .skeleton-line.short {
+            width: 60%;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Quick view modal */
+        .quick-view-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .quick-view-modal.active {
+            display: flex;
+        }
+
+        .quick-view-content {
+            background: white;
+            border-radius: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        .quick-view-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            padding: 25px;
+            color: white;
+            border-radius: 30px 30px 0 0;
+            position: relative;
+        }
+
+        .quick-view-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quick-view-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: white;
+            opacity: 0.8;
+            transition: all 0.3s;
+        }
+
+        .quick-view-close:hover {
+            opacity: 1;
+            transform: rotate(90deg);
+        }
+
+        .quick-view-body {
+            padding: 30px;
+        }
+
+        .quick-view-avatar {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            margin: 0 auto 20px;
+            border: 4px solid #28a745;
+        }
+
+        .quick-view-info {
+            margin-bottom: 20px;
+        }
+
+        .quick-view-info-item {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .quick-view-info-label {
+            width: 120px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .quick-view-info-value {
+            flex: 1;
+            color: #333;
+        }
+
+        .quick-view-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .quick-view-reviews {
+            margin-top: 20px;
+        }
+
+        .review-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .reviewer-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .review-rating {
+            color: #ffd700;
+        }
+
+        .review-comment {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .quick-view-footer {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .staff-vertical-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+
+            .staff-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .staff-meta {
+                justify-content: center;
+            }
+
+            .staff-skills {
+                justify-content: center;
+            }
+
+            .staff-footer {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .staff-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn-view-profile, .btn-book-staff {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .quick-view-info-item {
+                flex-direction: column;
+            }
+
+            .quick-view-info-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo" onclick="window.location.href='index.html'">Home<span>Service</span></div>
+            <div class="nav-links">
+                <a href="index.html">Trang chủ</a>
+                <a href="services.html">Dịch vụ</a>
+                <a href="staff.html" class="active">Nhân viên</a>
+                <a href="index.html#pricing">Bảng giá</a>
+                <a href="index.html#contact">Liên hệ</a>
+                
+                <!-- Hiển thị khi chưa đăng nhập -->
+                <div id="login-section">
+                    <a href="#" class="btn-login" onclick="openModal('login')">Đăng nhập</a>
+                </div>
+                
+                <!-- Hiển thị khi đã đăng nhập -->
+                <div id="user-section" style="display: none;">
+                    <div class="user-dropdown">
+                        <span class="user-name" id="displayName">
+                            <i>👤</i> <span id="userName">Nguyễn Văn A</span>
+                        </span>
+                        <div class="dropdown-content" id="dropdown-menu">
+                            <!-- Menu sẽ được cập nhật theo role -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Staff Page Content -->
+    <div class="staff-page">
+        <div class="staff-header">
+            <h1>👨‍🔧 Đội ngũ nhân viên</h1>
+            <p>Đội ngũ nhân viên chuyên nghiệp, giàu kinh nghiệm của chúng tôi</p>
+        </div>
+
+        <!-- Search and Filter Toolbar -->
+        <div class="staff-toolbar">
+            <div class="search-wrapper">
+                <i>🔍</i>
+                <input type="text" id="searchInput" placeholder="Tìm kiếm nhân viên..." onkeyup="filterStaff()">
+            </div>
+            
+            <div class="filter-wrapper">
+                <i>📂</i>
+                <select id="specialtyFilter" onchange="filterStaff()">
+                    <option value="all">Tất cả chuyên môn</option>
+                    <option value="cleaning">Dọn dẹp</option>
+                    <option value="repair">Sửa chữa</option>
+                    <option value="appliance">Điện máy</option>
+                    <option value="plumbing">Sửa ống nước</option>
+                    <option value="all-rounder">Đa năng</option>
+                </select>
+            </div>
+
+            <div class="filter-wrapper">
+                <i>📊</i>
+                <select id="statusFilter" onchange="filterStaff()">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="available">Sẵn sàng</option>
+                    <option value="busy">Đang bận</option>
+                    <option value="off">Nghỉ</option>
+                </select>
+            </div>
+
+            <button class="clear-filter" onclick="clearFilters()">
+                <i>⟲</i> Xóa bộ lọc
+            </button>
+        </div>
+
+        <!-- Results Info -->
+        <div class="results-info">
+            <div class="results-count" id="resultsCount">Hiển thị 8/8 nhân viên</div>
+            <div class="sort-wrapper">
+                <span>Sắp xếp:</span>
+                <select id="sortSelect" onchange="sortStaff()">
+                    <option value="default">Mặc định</option>
+                    <option value="rating-desc">Đánh giá cao nhất</option>
+                    <option value="experience-desc">Kinh nghiệm cao nhất</option>
+                    <option value="name-asc">Tên A-Z</option>
+                    <option value="name-desc">Tên Z-A</option>
+                    <option value="bookings-desc">Nhiều đơn nhất</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Staff List -->
+        <div id="staffList" class="staff-vertical-list">
+            <!-- Staff will be loaded here by JavaScript -->
+            <div class="skeleton-card">
+                <div class="skeleton-avatar"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-avatar"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Results -->
+        <div id="noResults" class="no-results" style="display: none;">
+            <div class="no-results-icon">😕</div>
+            <h3>Không tìm thấy nhân viên</h3>
+            <p>Không có nhân viên nào phù hợp với tìm kiếm của bạn</p>
+            <button class="btn-reset" onclick="clearFilters()">Xóa bộ lọc</button>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination">
+            <button class="page-btn" onclick="changePage('prev')" id="prevPage" disabled>❮</button>
+            <button class="page-btn active" onclick="changePage(1)">1</button>
+            <button class="page-btn" onclick="changePage(2)">2</button>
+            <button class="page-btn" onclick="changePage(3)">3</button>
+            <button class="page-btn" onclick="changePage('next')" id="nextPage">❯</button>
+        </div>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div id="quickViewModal" class="quick-view-modal">
+        <div class="quick-view-content">
+            <div class="quick-view-header">
+                <h2><span id="quickViewIcon">👨‍🔧</span> <span id="quickViewTitle">Hồ sơ nhân viên</span></h2>
+                <span class="quick-view-close" onclick="closeQuickView()">&times;</span>
+            </div>
+            <div class="quick-view-body" id="quickViewBody">
+                <!-- Quick view content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Copy các modal từ index.html -->
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('login-modal')">&times;</span>
+            <h2><i>🔐</i> Đăng nhập</h2>
+            
+            <div class="role-selector">
+                <label>Đăng nhập với vai trò:</label>
+                <div class="role-options">
+                    <div class="role-option selected" onclick="selectRole('user', this)">
+                        <input type="radio" name="role" id="role-user" value="user" checked hidden>
+                        <div class="role-icon">👤</div>
+                        <div class="role-name">Người dùng</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('staff', this)">
+                        <input type="radio" name="role" id="role-staff" value="staff" hidden>
+                        <div class="role-icon">👨‍🔧</div>
+                        <div class="role-name">Nhân viên</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('admin', this)">
+                        <input type="radio" name="role" id="role-admin" value="admin" hidden>
+                        <div class="role-icon">👑</div>
+                        <div class="role-name">Quản trị</div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email hoặc Số điện thoại</label>
+                    <input type="text" id="username" placeholder="Nhập email hoặc số điện thoại" required>
+                    <i class="input-icon">📧</i>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                    <i class="input-icon" onclick="togglePassword('password')">👁️</i>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" id="remember"> Ghi nhớ
+                    </label>
+                    <a href="#" onclick="openForgotPasswordModal()">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-submit">Đăng nhập</button>
+            </form>
+
+            <div class="modal-footer">
+                Chưa có tài khoản? <a href="#" onclick="switchModal('register')">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('register-modal')">&times;</span>
+            <h2><i>📝</i> Đăng ký tài khoản</h2>
+            
+            <div class="role-selector">
+                <label>Đăng ký với vai trò:</label>
+                <div class="role-options">
+                    <div class="role-option selected" onclick="selectRegisterRole('user', this)">
+                        <input type="radio" name="register-role" id="reg-role-user" value="user" checked hidden>
+                        <div class="role-icon">👤</div>
+                        <div class="role-name">Người dùng</div>
+                    </div>
+                    <div class="role-option" onclick="selectRegisterRole('staff', this)">
+                        <input type="radio" name="register-role" id="reg-role-staff" value="staff" hidden>
+                        <div class="role-icon">👨‍🔧</div>
+                        <div class="role-name">Nhân viên</div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" id="reg-name" placeholder="Nhập họ và tên" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="Nhập email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input type="tel" id="reg-phone" placeholder="Nhập số điện thoại" required>
+                </div>
+
+                <div class="form-group" id="staff-specialty-group" style="display: none;">
+                    <label>Chuyên môn (cho nhân viên)</label>
+                    <select id="reg-specialty">
+                        <option value="">Chọn chuyên môn</option>
+                        <option value="cleaning">Dọn dẹp</option>
+                        <option value="repair">Sửa chữa</option>
+                        <option value="appliance">Điện máy</option>
+                        <option value="plumbing">Sửa ống nước</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" required 
+                           onkeyup="checkPasswordStrength(this.value)">
+                    <div class="password-strength">
+                        <div class="strength-bar" id="password-strength-bar"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu</label>
+                    <input type="password" id="reg-confirm-password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" id="terms" required> Tôi đồng ý với điều khoản
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit">Đăng ký</button>
+            </form>
+
+            <div class="modal-footer">
+                Đã có tài khoản? <a href="#" onclick="switchModal('login')">Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('forgot-modal')">&times;</span>
+            <h2><i>🔑</i> Quên mật khẩu</h2>
+            
+            <form onsubmit="handleForgotPassword(event)">
+                <div class="form-group">
+                    <label>Email đăng ký</label>
+                    <input type="email" id="forgot-email" placeholder="Nhập email của bạn" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Gửi yêu cầu</button>
+            </form>
+
+            <div class="modal-footer">
+                <a href="#" onclick="switchModal('login')">Quay lại đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content success-content">
+            <span class="close-modal" onclick="closeModal('success-modal')">&times;</span>
+            <div class="success-icon">✅</div>
+            <h3 id="success-title">Thành công!</h3>
+            <p id="success-message">Thao tác đã được thực hiện thành công.</p>
+            <button class="btn-submit" onclick="closeModal('success-modal')">Đóng</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+    // ========== STAFF DATA ==========
+    const staffData = [
+        {
+            id: 1,
+            name: 'Nguyễn Văn An',
+            specialty: 'cleaning',
+            specialtyName: 'Dọn dẹp',
+            phone: '0912345678',
+            email: 'an.nguyen@homeservice.com',
+            experience: 5,
+            rating: 4.9,
+            bookings: 156,
+            description: 'Chuyên viên dọn dẹp giàu kinh nghiệm, tỉ mỉ và cẩn thận. Được khách hàng đánh giá cao về thái độ làm việc chuyên nghiệp.',
+            skills: [
+                'Vệ sinh công nghiệp',
+                'Xử lý vết bẩn cứng đầu',
+                'Sử dụng máy móc chuyên dụng',
+                'Vệ sinh sau xây dựng'
+            ],
+            avatar: '👨‍🔧',
+            status: 'available',
+            featured: true,
+            reviews: [
+                {
+                    customer: 'Trần Thị Hương',
+                    rating: 5,
+                    comment: 'Anh An làm việc rất tốt, nhà cửa sạch sẽ, đúng giờ.',
+                    date: '15/03/2026'
+                },
+                {
+                    customer: 'Lê Văn Minh',
+                    rating: 5,
+                    comment: 'Chuyên nghiệp, cẩn thận, sẽ ủng hộ lần sau.',
+                    date: '10/03/2026'
+                }
+            ]
+        },
+        {
+            id: 2,
+            name: 'Trần Thị Bình',
+            specialty: 'repair',
+            specialtyName: 'Sửa chữa',
+            phone: '0923456789',
+            email: 'binh.tran@homeservice.com',
+            experience: 7,
+            rating: 5.0,
+            bookings: 203,
+            description: 'Kỹ thuật viên sửa chữa chuyên nghiệp, tay nghề cao. Chuyên sửa các thiết bị điện tử, máy móc gia dụng.',
+            skills: [
+                'Sửa máy lạnh',
+                'Sửa tủ lạnh',
+                'Sửa máy giặt',
+                'Sửa lò vi sóng'
+            ],
+            avatar: '👩‍🔧',
+            status: 'busy',
+            featured: true,
+            reviews: [
+                {
+                    customer: 'Phạm Văn Tuấn',
+                    rating: 5,
+                    comment: 'Chị Bình sửa máy lạnh rất nhanh và hiệu quả.',
+                    date: '12/03/2026'
+                }
+            ]
+        },
+        {
+            id: 3,
+            name: 'Lê Văn Cường',
+            specialty: 'appliance',
+            specialtyName: 'Điện máy',
+            phone: '0934567890',
+            email: 'cuong.le@homeservice.com',
+            experience: 4,
+            rating: 4.8,
+            bookings: 98,
+            description: 'Chuyên sửa chữa và bảo trì các thiết bị điện máy. Nhiệt tình, trách nhiệm và có tâm với nghề.',
+            skills: [
+                'Sửa máy lạnh',
+                'Bảo trì định kỳ',
+                'Kiểm tra gas',
+                'Vệ sinh dàn nóng lạnh'
+            ],
+            avatar: '👨‍🔧',
+            status: 'available',
+            featured: false
+        },
+        {
+            id: 4,
+            name: 'Phạm Thị Dung',
+            specialty: 'cleaning',
+            specialtyName: 'Dọn dẹp',
+            phone: '0945678901',
+            email: 'dung.pham@homeservice.com',
+            experience: 3,
+            rating: 4.7,
+            bookings: 87,
+            description: 'Nhân viên dọn dẹp chuyên nghiệp, chăm chỉ và siêng năng. Được nhiều khách hàng tin tưởng.',
+            skills: [
+                'Giặt thảm',
+                'Vệ sinh sofa',
+                'Lau kính',
+                'Dọn dẹp nhà xưởng'
+            ],
+            avatar: '👩‍🔧',
+            status: 'available',
+            featured: false
+        },
+        {
+            id: 5,
+            name: 'Hoàng Văn Em',
+            specialty: 'plumbing',
+            specialtyName: 'Sửa ống nước',
+            phone: '0956789012',
+            email: 'em.hoang@homeservice.com',
+            experience: 6,
+            rating: 4.9,
+            bookings: 145,
+            description: 'Chuyên gia sửa ống nước, thông tắc cống. Làm việc nhanh chóng, hiệu quả và sạch sẽ.',
+            skills: [
+                'Thông tắc cống',
+                'Sửa rò rỉ nước',
+                'Lắp đặt thiết bị vệ sinh',
+                'Sửa bồn cầu'
+            ],
+            avatar: '👨‍🔧',
+            status: 'available',
+            featured: true
+        },
+        {
+            id: 6,
+            name: 'Nguyễn Thị Phương',
+            specialty: 'cleaning',
+            specialtyName: 'Dọn dẹp',
+            phone: '0967890123',
+            email: 'phuong.nguyen@homeservice.com',
+            experience: 2,
+            rating: 4.6,
+            bookings: 56,
+            description: 'Nhân viên trẻ, năng động, ham học hỏi. Luôn hoàn thành tốt công việc được giao.',
+            skills: [
+                'Vệ sinh nhà cửa',
+                'Giặt rèm cửa',
+                'Đánh bóng sàn',
+                'Vệ sinh bếp'
+            ],
+            avatar: '👩‍🔧',
+            status: 'available',
+            featured: false
+        },
+        {
+            id: 7,
+            name: 'Trần Văn Giàu',
+            specialty: 'all-rounder',
+            specialtyName: 'Đa năng',
+            phone: '0978901234',
+            email: 'giau.tran@homeservice.com',
+            experience: 8,
+            rating: 5.0,
+            bookings: 267,
+            description: 'Nhân viên đa năng, có thể làm nhiều công việc khác nhau. Kinh nghiệm lâu năm, được nhiều khách hàng yêu thích.',
+            skills: [
+                'Dọn dẹp',
+                'Sửa chữa',
+                'Điện nước',
+                'Bảo trì'
+            ],
+            avatar: '👨‍🔧',
+            status: 'busy',
+            featured: true
+        },
+        {
+            id: 8,
+            name: 'Lê Thị Hạnh',
+            specialty: 'repair',
+            specialtyName: 'Sửa chữa',
+            phone: '0989012345',
+            email: 'hanh.le@homeservice.com',
+            experience: 4,
+            rating: 4.8,
+            bookings: 112,
+            description: 'Kỹ thuật viên sửa chữa lành nghề, tỉ mỉ và chính xác. Chuyên sửa các thiết bị điện gia dụng.',
+            skills: [
+                'Sửa quạt điện',
+                'Sửa bếp từ',
+                'Sửa lò vi sóng',
+                'Sửa ấm siêu tốc'
+            ],
+            avatar: '👩‍🔧',
+            status: 'off',
+            featured: false
+        }
+    ];
+
+    // State variables
+    let currentPage = 1;
+    const itemsPerPage = 5;
+    let filteredStaff = [...staffData];
+    let currentSort = 'default';
+
+    // ========== LOAD STAFF ==========
+    function loadStaff() {
+        const staffList = document.getElementById('staffList');
+        const noResults = document.getElementById('noResults');
+        const resultsCount = document.getElementById('resultsCount');
+        
+        // Get search and filter values
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const specialty = document.getElementById('specialtyFilter').value;
+        const status = document.getElementById('statusFilter').value;
+        
+        // Filter staff
+        filteredStaff = staffData.filter(staff => {
+            const matchesSearch = searchTerm === '' || 
+                staff.name.toLowerCase().includes(searchTerm) ||
+                staff.description.toLowerCase().includes(searchTerm) ||
+                staff.skills.some(s => s.toLowerCase().includes(searchTerm));
+            
+            const matchesSpecialty = specialty === 'all' || staff.specialty === specialty;
+            const matchesStatus = status === 'all' || staff.status === status;
+            
+            return matchesSearch && matchesSpecialty && matchesStatus;
+        });
+        
+        // Apply sorting
+        applySort();
+        
+        // Update results count
+        resultsCount.textContent = `Hiển thị ${filteredStaff.length}/${staffData.length} nhân viên`;
+        
+        // Check if no results
+        if (filteredStaff.length === 0) {
+            staffList.style.display = 'none';
+            noResults.style.display = 'block';
+            document.getElementById('pagination').style.display = 'none';
+            return;
+        } else {
+            staffList.style.display = 'flex';
+            noResults.style.display = 'none';
+            document.getElementById('pagination').style.display = 'flex';
+        }
+        
+        // Pagination
+        const totalPages = Math.ceil(filteredStaff.length / itemsPerPage);
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const paginatedStaff = filteredStaff.slice(startIndex, endIndex);
+        
+        // Generate HTML
+        staffList.innerHTML = paginatedStaff.map(staff => {
+            // Generate rating stars
+            const fullStars = Math.floor(staff.rating);
+            const halfStar = staff.rating % 1 >= 0.5 ? 1 : 0;
+            const emptyStars = 5 - fullStars - halfStar;
+            
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) stars += '⭐';
+            if (halfStar) stars += '½';
+            for (let i = 0; i < emptyStars; i++) stars += '☆';
+
+            // Status badge
+            const statusText = {
+                'available': 'Sẵn sàng',
+                'busy': 'Đang bận',
+                'off': 'Đang nghỉ'
+            };
+
+            return `
+            <div class="staff-vertical-card ${staff.featured ? 'featured' : ''}" onclick="quickView(${staff.id})">
+                <div class="staff-avatar-large">${staff.avatar}</div>
+                
+                <div class="staff-content">
+                    <div class="staff-header">
+                        <h3>${staff.name}</h3>
+                        <div>
+                            <span class="staff-specialty">${staff.specialtyName}</span>
+                            <span class="status-badge ${staff.status}">${statusText[staff.status]}</span>
+                        </div>
+                    </div>
+                    
+                    <p class="staff-description">${staff.description}</p>
+                    
+                    <div class="staff-meta">
+                        <div class="meta-item">
+                            <i>🌟</i> <strong>${staff.rating}</strong> (${staff.bookings} đánh giá)
+                        </div>
+                        <div class="meta-item">
+                            <i>⭐</i> <span class="rating-stars">${stars}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i>📞</i> ${staff.phone}
+                        </div>
+                        <div class="meta-item">
+                            <i>📋</i> ${staff.bookings} đơn
+                        </div>
+                    </div>
+                    
+                    <div class="staff-skills">
+                        ${staff.skills.slice(0, 4).map(skill => `
+                            <span class="skill-tag">
+                                <i>✓</i> ${skill}
+                            </span>
+                        `).join('')}
+                        ${staff.skills.length > 4 ? 
+                            `<span class="skill-tag">+${staff.skills.length - 4}</span>` : ''}
+                    </div>
+                    
+                    <div class="staff-footer">
+                        <div class="staff-experience">
+                            <i>📅</i> ${staff.experience} năm kinh nghiệm
+                        </div>
+                        
+                        <div class="staff-actions">
+                            <button class="btn-view-profile" onclick="event.stopPropagation(); quickView(${staff.id})">
+                                <i>👁️</i> Xem hồ sơ
+                            </button>
+                            <button class="btn-book-staff" onclick="event.stopPropagation(); bookStaff(${staff.id})">
+                                <i>📝</i> Đặt lịch
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `}).join('');
+        
+        // Update pagination
+        updatePagination(totalPages);
+    }
+
+    function filterStaff() {
+        currentPage = 1;
+        loadStaff();
+    }
+
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('specialtyFilter').value = 'all';
+        document.getElementById('statusFilter').value = 'all';
+        document.getElementById('sortSelect').value = 'default';
+        currentSort = 'default';
+        currentPage = 1;
+        loadStaff();
+    }
+
+    // ========== SORT FUNCTIONS ==========
+    function sortStaff() {
+        const sortValue = document.getElementById('sortSelect').value;
+        currentSort = sortValue;
+        currentPage = 1;
+        loadStaff();
+    }
+
+    function applySort() {
+        switch(currentSort) {
+            case 'rating-desc':
+                filteredStaff.sort((a, b) => b.rating - a.rating);
+                break;
+            case 'experience-desc':
+                filteredStaff.sort((a, b) => b.experience - a.experience);
+                break;
+            case 'name-asc':
+                filteredStaff.sort((a, b) => a.name.localeCompare(b.name));
+                break;
+            case 'name-desc':
+                filteredStaff.sort((a, b) => b.name.localeCompare(a.name));
+                break;
+            case 'bookings-desc':
+                filteredStaff.sort((a, b) => b.bookings - a.bookings);
+                break;
+            default:
+                filteredStaff.sort((a, b) => a.id - b.id);
+        }
+    }
+
+    // ========== PAGINATION FUNCTIONS ==========
+    function changePage(page) {
+        const totalPages = Math.ceil(filteredStaff.length / itemsPerPage);
+        
+        if (page === 'prev') {
+            if (currentPage > 1) currentPage--;
+        } else if (page === 'next') {
+            if (currentPage < totalPages) currentPage++;
+        } else {
+            currentPage = page;
+        }
+        
+        loadStaff();
+    }
+
+    function updatePagination(totalPages) {
+        const pagination = document.getElementById('pagination');
+        const prevBtn = document.getElementById('prevPage');
+        const nextBtn = document.getElementById('nextPage');
+        
+        // Update prev/next buttons
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+        
+        // Generate page buttons
+        let buttons = '';
+        for (let i = 1; i <= totalPages; i++) {
+            buttons += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+        }
+        
+        // Replace page buttons
+        const pageButtons = pagination.querySelectorAll('.page-btn:not(#prevPage):not(#nextPage)');
+        pageButtons.forEach(btn => btn.remove());
+        
+        // Insert new buttons after prev button
+        prevBtn.insertAdjacentHTML('afterend', buttons);
+    }
+
+    // ========== QUICK VIEW ==========
+    function quickView(staffId) {
+        const staff = staffData.find(s => s.id === staffId);
+        if (!staff) return;
+        
+        const modal = document.getElementById('quickViewModal');
+        const body = document.getElementById('quickViewBody');
+        const title = document.getElementById('quickViewTitle');
+        const icon = document.getElementById('quickViewIcon');
+        
+        title.textContent = staff.name;
+        icon.textContent = staff.avatar;
+        
+        // Generate rating stars
+        const fullStars = Math.floor(staff.rating);
+        const halfStar = staff.rating % 1 >= 0.5 ? 1 : 0;
+        let stars = '';
+        for (let i = 0; i < fullStars; i++) stars += '⭐';
+        if (halfStar) stars += '½';
+        
+        // Generate reviews HTML
+        const reviewsHtml = staff.reviews ? staff.reviews.map(review => `
+            <div class="review-item">
+                <div class="review-header">
+                    <span class="reviewer-name">${review.customer}</span>
+                    <span class="review-rating">${'⭐'.repeat(review.rating)}</span>
+                </div>
+                <div class="review-comment">${review.comment}</div>
+                <small style="color: #999;">${review.date}</small>
+            </div>
+        `).join('') : '<p>Chưa có đánh giá</p>';
+        
+        body.innerHTML = `
+            <div class="quick-view-avatar">${staff.avatar}</div>
+            
+            <div class="quick-view-info">
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Họ và tên:</span>
+                    <span class="quick-view-info-value"><strong>${staff.name}</strong></span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Chuyên môn:</span>
+                    <span class="quick-view-info-value">${staff.specialtyName}</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Số điện thoại:</span>
+                    <span class="quick-view-info-value">${staff.phone}</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Email:</span>
+                    <span class="quick-view-info-value">${staff.email}</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Kinh nghiệm:</span>
+                    <span class="quick-view-info-value">${staff.experience} năm</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Đánh giá:</span>
+                    <span class="quick-view-info-value">${stars} (${staff.rating}/5)</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Đơn đã nhận:</span>
+                    <span class="quick-view-info-value">${staff.bookings} đơn</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Mô tả:</span>
+                    <span class="quick-view-info-value">${staff.description}</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Kỹ năng:</span>
+                    <div class="quick-view-skills">
+                        ${staff.skills.map(skill => `
+                            <span class="skill-tag">
+                                <i>✓</i> ${skill}
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-view-reviews">
+                <h4 style="margin-bottom: 15px; color: #333;">📝 Đánh giá gần đây</h4>
+                ${reviewsHtml}
+            </div>
+            
+            <div class="quick-view-footer">
+                <button class="btn-view-profile" style="flex: 1;" onclick="closeQuickView()">
+                    <i>✖️</i> Đóng
+                </button>
+                <button class="btn-book-staff" style="flex: 2;" onclick="bookStaff(${staff.id})">
+                    <i>📝</i> Đặt lịch với ${staff.name.split(' ').pop()}
+                </button>
+            </div>
+        `;
+        
+        modal.classList.add('active');
+    }
+
+    function closeQuickView() {
+        document.getElementById('quickViewModal').classList.remove('active');
+    }
+
+    // ========== BOOK STAFF ==========
+    function bookStaff(staffId) {
+        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        
+        if (!isLoggedIn) {
+            alert('Vui lòng đăng nhập để đặt lịch với nhân viên!');
+            openModal('login');
+            return;
+        }
+        
+        const staff = staffData.find(s => s.id === staffId);
+        if (staff) {
+            // Lưu thông tin nhân viên và dịch vụ mặc định
+            sessionStorage.setItem('selectedStaff', JSON.stringify({
+                id: staff.id,
+                name: staff.name,
+                specialty: staff.specialtyName
+            }));
+            
+            // Chuyển đến trang booking
+            window.location.href = 'booking.html';
+        }
+    }
+
+    // ========== INITIALIZE ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        loadStaff();
+        
+        // Add event listener for search input with debounce
+        let timeout;
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => filterStaff(), 300);
+            });
+        }
+    });
+
+    // ========== UTILITY FUNCTIONS ==========
+    function formatPrice(price) {
+        return new Intl.NumberFormat('vi-VN', {
+            style: 'currency',
+            currency: 'VND'
+        }).format(price).replace('₫', 'đ');
+    }
+</script>
+
+        <!-- Include modals from script.js -->
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('login-modal')">&times;</span>
+            <h2><i>🔐</i> Đăng nhập</h2>
+            
+            <div class="role-selector">
+                <label>Đăng nhập với vai trò:</label>
+                <div class="role-options">
+                    <div class="role-option selected" onclick="selectRole('user', this)">
+                        <input type="radio" name="role" id="role-user" value="user" checked hidden>
+                        <div class="role-icon">👤</div>
+                        <div class="role-name">Người dùng</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('staff', this)">
+                        <input type="radio" name="role" id="role-staff" value="staff" hidden>
+                        <div class="role-icon">👨‍🔧</div>
+                        <div class="role-name">Nhân viên</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('admin', this)">
+                        <input type="radio" name="role" id="role-admin" value="admin" hidden>
+                        <div class="role-icon">👑</div>
+                        <div class="role-name">Quản trị</div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email hoặc Số điện thoại</label>
+                    <input type="text" id="username" placeholder="Nhập email hoặc số điện thoại" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                    <i class="input-icon" onclick="togglePassword('password')">👁️</i>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" id="remember"> Ghi nhớ
+                    </label>
+                    <a href="#" onclick="openForgotPasswordModal()">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-submit">Đăng nhập</button>
+            </form>
+
+            <div class="modal-footer">
+                Chưa có tài khoản? <a href="#" onclick="switchModal('register')">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('register-modal')">&times;</span>
+            <h2><i>📝</i> Đăng ký tài khoản</h2>
+            
+            <div class="role-selector">
+                <label>Đăng ký với vai trò:</label>
+                <div class="role-options">
+                    <div class="role-option selected" onclick="selectRegisterRole('user', this)">
+                        <input type="radio" name="register-role" id="reg-role-user" value="user" checked hidden>
+                        <div class="role-icon">👤</div>
+                        <div class="role-name">Người dùng</div>
+                    </div>
+                    <div class="role-option" onclick="selectRegisterRole('staff', this)">
+                        <input type="radio" name="register-role" id="reg-role-staff" value="staff" hidden>
+                        <div class="role-icon">👨‍🔧</div>
+                        <div class="role-name">Nhân viên</div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" id="reg-name" placeholder="Nhập họ và tên" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="Nhập email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input type="tel" id="reg-phone" placeholder="Nhập số điện thoại" required>
+                </div>
+
+                <div class="form-group" id="staff-specialty-group" style="display: none;">
+                    <label>Chuyên môn (cho nhân viên)</label>
+                    <select id="reg-specialty">
+                        <option value="">Chọn chuyên môn</option>
+                        <option value="cleaning">Dọn dẹp</option>
+                        <option value="repair">Sửa chữa</option>
+                        <option value="appliance">Điện máy</option>
+                        <option value="plumbing">Sửa ống nước</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" required 
+                           onkeyup="checkPasswordStrength(this.value)">
+                    <div class="password-strength">
+                        <div class="strength-bar" id="password-strength-bar"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu</label>
+                    <input type="password" id="reg-confirm-password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" id="terms" required> Tôi đồng ý với điều khoản
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit">Đăng ký</button>
+            </form>
+
+            <div class="modal-footer">
+                Đã có tài khoản? <a href="#" onclick="switchModal('login')">Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('forgot-modal')">&times;</span>
+            <h2><i>🔑</i> Quên mật khẩu</h2>
+            
+            <form onsubmit="handleForgotPassword(event)">
+                <div class="form-group">
+                    <label>Email đăng ký</label>
+                    <input type="email" id="forgot-email" placeholder="Nhập email của bạn" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Gửi yêu cầu</button>
+            </form>
+
+            <div class="modal-footer">
+                <a href="#" onclick="switchModal('login')">Quay lại đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content success-content">
+            <span class="close-modal" onclick="closeModal('success-modal')">&times;</span>
+            <div class="success-icon">✅</div>
+            <h3 id="success-title">Thành công!</h3>
+            <p id="success-message">Thao tác đã được thực hiện thành công.</p>
+            <button class="btn-submit" onclick="closeModal('success-modal')">Đóng</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

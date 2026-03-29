@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt dịch vụ - HomeService</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="booking.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo" onclick="window.location.href='index.html'">Home<span>Service</span></div>
+            <div class="nav-links">
+                <a href="index.html">Trang chủ</a>
+                <a href="services.html">Dịch vụ</a>
+                <a href="staff1.html">Nhân viên</a>
+                <a href="index.html#pricing">Bảng giá</a>
+                <a href="index.html#contact">Liên hệ</a>
+                
+                <div id="login-section">
+                    <a href="#" class="btn-login" onclick="openModal('login')">Đăng nhập</a>
+                </div>
+                
+                <div id="user-section" style="display: none;">
+                    <div class="user-dropdown">
+                        <span class="user-name" id="displayName">
+                            <i>👤</i> <span id="userName">Nguyễn Văn A</span>
+                        </span>
+                        <div class="dropdown-content" id="dropdown-menu"></div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="booking-main">
+        <div class="booking-container">
+            <div class="booking-header">
+                <h1><i>📝</i> Đặt dịch vụ</h1>
+                <p>Vui lòng điền thông tin để đặt dịch vụ</p>
+            </div>
+
+            <div class="booking-content">
+                <!-- Booking Form -->
+                <div class="booking-form-section">
+                    <h2><i>📋</i> Thông tin đặt dịch vụ</h2>
+                    
+                    <form id="bookingForm">
+                        <!-- Dịch vụ chính -->
+                        <div class="form-group">
+                            <label><i>🔧</i> Dịch vụ <span class="required">*</span></label>
+                            <select id="mainService" required onchange="updateServiceDetails()">
+                                <option value="">Chọn dịch vụ</option>
+                                <option value="cleaning">Dọn dẹp nhà cửa - 250.000đ/giờ</option>
+                                <option value="sofa-cleaning">Giặt sofa / thảm - 350.000đ/bộ</option>
+                                <option value="ac-repair">Sửa máy lạnh - 300.000đ/lần</option>
+                                <option value="appliance-repair">Sửa thiết bị gia dụng - 250.000đ/lần</option>
+                                <option value="plumbing">Sửa ống nước - 200.000đ/lần</option>
+                                <option value="electrical">Sửa điện - 200.000đ/lần</option>
+                                <option value="ac-maintenance">Bảo trì máy lạnh - 500.000đ/gói/tháng</option>
+                                <option value="combo">Combo dọn dẹp tuần - 1.200.000đ/tuần</option>
+                            </select>
+                        </div>
+
+                        <!-- Dịch vụ phát sinh -->
+                        <div class="form-group">
+                            <label><i>➕</i> Dịch vụ phát sinh</label>
+                            <div id="additionalServices"></div>
+                            <button type="button" class="btn-add-service" onclick="addAdditionalService()">
+                                <i>➕</i> Thêm dịch vụ phát sinh
+                            </button>
+                        </div>
+
+                        <!-- Số lượng nhân viên -->
+                        <div class="form-group">
+                            <label><i>👥</i> Số lượng nhân viên <span class="required">*</span></label>
+                            <select id="staffCount" required onchange="updateTotalPrice()">
+                                <option value="1">1 nhân viên</option>
+                                <option value="2">2 nhân viên (+50% phí)</option>
+                                <option value="3">3 nhân viên (+100% phí)</option>
+                                <option value="4">4 nhân viên (+150% phí)</option>
+                            </select>
+                        </div>
+
+                        <!-- Ngày và giờ -->
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label><i>📅</i> Ngày đặt <span class="required">*</span></label>
+                                <input type="date" id="bookingDate" required onchange="updateAvailableTimes()">
+                            </div>
+                            <div class="form-group half">
+                                <label><i>⏰</i> Giờ đặt <span class="required">*</span></label>
+                                <select id="bookingTime" required>
+                                    <option value="">Chọn giờ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Địa chỉ -->
+                        <div class="form-group">
+                            <label><i>📍</i> Địa chỉ <span class="required">*</span></label>
+                            <textarea id="address" rows="2" required placeholder="Nhập địa chỉ cụ thể"></textarea>
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="form-group">
+                            <label><i>📞</i> Số điện thoại <span class="required">*</span></label>
+                            <input type="tel" id="phone" required placeholder="Nhập số điện thoại">
+                        </div>
+
+                        <!-- Ghi chú -->
+                        <div class="form-group">
+                            <label><i>📝</i> Ghi chú</label>
+                            <textarea id="notes" rows="2" placeholder="Yêu cầu thêm (nếu có)"></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Booking Summary & Payment -->
+                <div class="booking-summary-section">
+                    <h2><i>💰</i> Tổng kết & Thanh toán</h2>
+                    
+                    <div class="summary-card">
+                        <div class="summary-header">
+                            <h3>Chi tiết đơn hàng</h3>
+                            <span class="booking-id" id="tempBookingId">#TMP001</span>
+                        </div>
+
+                        <div class="summary-items" id="summaryItems">
+                            <p style="color: #999; text-align: center;">Chưa chọn dịch vụ</p>
+                        </div>
+
+                        <div class="summary-total">
+                            <div class="total-row">
+                                <span>Tạm tính:</span>
+                                <span id="subtotal">0đ</span>
+                            </div>
+                            <div class="total-row">
+                                <span>Phí nhân công (x<span id="staffMultiplier">1</span>):</span>
+                                <span id="staffFee">0đ</span>
+                            </div>
+                            <div class="total-row">
+                                <span>Thuế VAT (10%):</span>
+                                <span id="vat">0đ</span>
+                            </div>
+                            <div class="total-row grand-total">
+                                <span><strong>Tổng cộng:</strong></span>
+                                <span><strong id="grandTotal">0đ</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Payment Methods -->
+                        <div class="payment-methods">
+                            <h3><i>💳</i> Phương thức thanh toán</h3>
+                            
+                            <div class="payment-options">
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="cash" checked>
+                                    <span class="payment-icon">💵</span>
+                                    <span class="payment-name">Tiền mặt</span>
+                                    <span class="payment-desc">Thanh toán khi nhận dịch vụ</span>
+                                </label>
+
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="bank">
+                                    <span class="payment-icon">🏦</span>
+                                    <span class="payment-name">Chuyển khoản</span>
+                                    <span class="payment-desc">Chuyển khoản ngân hàng</span>
+                                </label>
+
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="momo">
+                                    <span class="payment-icon">📱</span>
+                                    <span class="payment-name">Ví MoMo</span>
+                                    <span class="payment-desc">Quét mã QR thanh toán</span>
+                                </label>
+
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="vnpay">
+                                    <span class="payment-icon">💳</span>
+                                    <span class="payment-name">VNPAY</span>
+                                    <span class="payment-desc">Thanh toán qua VNPAY</span>
+                                </label>
+                            </div>
+
+                            <!-- Bank Transfer Details -->
+                            <div id="bankDetails" class="payment-details" style="display: none;">
+                                <h4>Thông tin chuyển khoản</h4>
+                                <div class="bank-info">
+                                    <p><strong>Ngân hàng:</strong> Vietcombank</p>
+                                    <p><strong>Số tài khoản:</strong> 1234567890</p>
+                                    <p><strong>Chủ tài khoản:</strong> Công ty HomeService</p>
+                                    <p><strong>Nội dung:</strong> <span id="bankTransferContent">Thanh toán đơn hàng</span></p>
+                                </div>
+                            </div>
+
+                            <!-- MoMo QR -->
+                            <div id="momoDetails" class="payment-details" style="display: none;">
+                                <h4>Quét mã QR thanh toán</h4>
+                                <div class="qr-code">
+                                    <div class="qr-placeholder">
+                                        <i>📱</i>
+                                        <p>Mã QR MoMo</p>
+                                        <small>Quét bằng ứng dụng MoMo</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- VNPAY QR -->
+                            <div id="vnpayDetails" class="payment-details" style="display: none;">
+                                <h4>Quét mã QR thanh toán</h4>
+                                <div class="qr-code">
+                                    <div class="qr-placeholder">
+                                        <i>💳</i>
+                                        <p>Mã QR VNPAY</p>
+                                        <small>Quét bằng ứng dụng ngân hàng</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="booking-actions">
+                            <button type="button" class="btn-back" onclick="goBack()">
+                                <i>←</i> Quay lại
+                            </button>
+                            <button type="button" class="btn-book-now" onclick="confirmBooking()">
+                                <i>✅</i> Xác nhận đặt dịch vụ
+                            </button>
+                        </div>
+
+                        <div class="booking-note">
+                            <i>ℹ️</i> Bằng cách đặt dịch vụ, bạn đồng ý với 
+                            <a href="#" onclick="showTerms()">điều khoản sử dụng</a> của chúng tôi.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmBookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('confirmBookingModal')">&times;</span>
+            <h2><i>✅</i> Xác nhận đặt dịch vụ</h2>
+            
+            <div class="confirm-booking-details">
+                <p>Bạn có chắc chắn muốn đặt dịch vụ này?</p>
+                
+                <div class="confirm-summary">
+                    <div class="confirm-item">
+                        <span>Dịch vụ:</span>
+                        <strong id="confirmService">-</strong>
+                    </div>
+                    <div class="confirm-item">
+                        <span>Ngày giờ:</span>
+                        <strong id="confirmDateTime">-</strong>
+                    </div>
+                    <div class="confirm-item">
+                        <span>Địa chỉ:</span>
+                        <strong id="confirmAddress">-</strong>
+                    </div>
+                    <div class="confirm-item">
+                        <span>Số điện thoại:</span>
+                        <strong id="confirmPhone">-</strong>
+                    </div>
+                    <div class="confirm-item">
+                        <span>Số nhân viên:</span>
+                        <strong id="confirmStaffCount">-</strong>
+                    </div>
+                    <div class="confirm-item total">
+                        <span>Tổng thanh toán:</span>
+                        <strong id="confirmTotal">-</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="confirm-actions">
+                <button class="btn-cancel" onclick="closeModal('confirmBookingModal')">Hủy</button>
+                <button class="btn-confirm" onclick="processBooking()">Xác nhận đặt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="bookingSuccessModal" class="modal">
+        <div class="modal-content success-content">
+            <span class="close-modal" onclick="closeModal('bookingSuccessModal')">&times;</span>
+            <div class="success-icon">✅</div>
+            <h3>Đặt dịch vụ thành công!</h3>
+            <p>Cảm ơn bạn đã sử dụng dịch vụ của HomeService.</p>
+            
+            <div class="booking-result">
+                <p><strong>Mã đơn hàng:</strong> <span id="successBookingId">#BK001</span></p>
+                <p><strong>Dịch vụ:</strong> <span id="successService">-</span></p>
+                <p><strong>Ngày giờ:</strong> <span id="successDateTime">-</span></p>
+                <p><strong>Tổng tiền:</strong> <span id="successAmount">-</span></p>
+                <p><strong>Trạng thái:</strong> <span class="badge pending">Chờ xác nhận</span></p>
+                <p><strong>Thanh toán:</strong> <span class="badge pending">Chưa thanh toán</span></p>
+            </div>
+
+            <p>Vui lòng kiểm tra email để xem chi tiết đơn hàng.</p>
+            
+            <div class="success-actions">
+                <button class="btn-view" onclick="viewBookingHistory()">
+                    <i>📋</i> Xem lịch sử đặt
+                </button>
+                <button class="btn-home" onclick="goToHomePage()">
+                    <i>🏠</i> Về trang chủ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div id="termsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('termsModal')">&times;</span>
+            <h2><i>📜</i> Điều khoản sử dụng</h2>
+            
+            <div class="terms-content">
+                <h3>1. Quy định chung</h3>
+                <p>Khi đặt dịch vụ qua HomeService, bạn đồng ý với các điều khoản sau...</p>
+                
+                <h3>2. Chính sách hủy đơn</h3>
+                <p>- Hủy trước 24h: Hoàn tiền 100%</p>
+                <p>- Hủy trong 12-24h: Hoàn tiền 50%</p>
+                <p>- Hủy dưới 12h: Không hoàn tiền</p>
+                
+                <h3>3. Chính sách thanh toán</h3>
+                <p>Thanh toán sau khi dịch vụ hoàn thành (đối với tiền mặt) hoặc thanh toán trước qua chuyển khoản.</p>
+            </div>
+
+            <button class="btn-submit" onclick="closeModal('termsModal')">Đã hiểu</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="booking.js"></script>
+</body>
+</html>

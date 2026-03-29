@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeService - Đặt dịch vụ dọn dẹp & sửa chữa</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="booking-modal.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo" onclick="window.location.href='index.html'">Home<span>Service</span></div>
+            <div class="nav-links">
+                <a href="#home" onclick="scrollToSection('home')">Trang chủ</a>
+                <a href="services.html" onclick="showSection('services')">Dịch vụ</a>
+                <a href="staff1.html" onclick="showSection('staff')">Nhân viên</a>
+                <a href="#pricing" onclick="scrollToSection('pricing')">Bảng giá</a>
+                <a href="#contact" onclick="scrollToSection('contact')">Liên hệ</a>
+
+                <!-- Hiển thị khi chưa đăng nhập -->
+                <div id="login-section">
+                    <a href="#" class="btn-login" onclick="openModal('login')">Đăng nhập</a>
+                </div>
+
+                <!-- Hiển thị khi đã đăng nhập -->
+                <div id="user-section" style="display: none;">
+                    <!-- User Dropdown -->
+                    <div class="user-dropdown">
+                        <span class="user-name" id="displayName">
+                            <i>👤</i> <span id="userName">Nguyễn Văn A</span>
+                        </span>
+                        <div class="dropdown-content" id="dropdown-menu">
+                            <!-- Menu sẽ được cập nhật theo role bằng JavaScript -->
+                            <!-- Để mặc định này, khi login sẽ được cập nhật -->
+                            <a href="#" onclick="window.location.href='user.html'">
+                                <i>👤</i> Trang cá nhân
+                            </a>
+                            <a href="#" onclick="logout()">
+                                <i>🚪</i> Đăng xuất
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h1>Dịch vụ dọn dẹp & sửa chữa tại nhà</h1>
+                <p>Đặt lịch ngay hôm nay - Nhân viên chuyên nghiệp, giá cả hợp lý</p>
+                <div class="search-box">
+                    <input type="text" placeholder="Tìm kiếm dịch vụ..." id="search-input">
+                    <button onclick="searchServices()">Tìm kiếm</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="services-section">
+            <h2 class="section-title">Dịch vụ nổi bật</h2>
+            <div class="services-grid">
+                <div class="service-card" onclick="window.location.href='services.html'">
+                    <div class="service-icon">🧹</div>
+                    <h3>Dọn dẹp nhà cửa</h3>
+                    <p>Dịch vụ dọn dẹp chuyên nghiệp, sạch sẽ, nhanh chóng</p>
+                    <div class="service-price">250.000đ <small>/giờ</small></div>
+                    <button class="btn-book"
+                        onclick="event.stopPropagation(); openBookingPage('Dọn dẹp nhà cửa', 250000)">Đặt ngay</button>
+                </div>
+                <div class="service-card" onclick="window.location.href='services.html'">
+                    <div class="service-icon">🛋️</div>
+                    <h3>Giặt sofa / thảm</h3>
+                    <p>Làm sạch sofa, thảm với công nghệ hiện đại</p>
+                    <div class="service-price">350.000đ <small>/bộ</small></div>
+                    <button class="btn-book"
+                        onclick="event.stopPropagation(); openBookingPage('Giặt sofa / thảm', 350000)">Đặt ngay</button>
+                </div>
+                <div class="service-card" onclick="window.location.href='services.html'">
+                    <div class="service-icon">❄️</div>
+                    <h3>Sửa máy lạnh</h3>
+                    <p>Sửa chữa, bảo dưỡng máy lạnh chuyên nghiệp</p>
+                    <div class="service-price">300.000đ <small>/lần</small></div>
+                    <button class="btn-book"
+                        onclick="event.stopPropagation(); openBookingPage('Sửa máy lạnh', 300000)">Đặt ngay</button>
+                </div>
+                <div class="service-card" onclick="window.location.href='services.html'">
+                    <div class="service-icon">🔧</div>
+                    <h3>Sửa thiết bị gia dụng</h3>
+                    <p>Sửa chữa các thiết bị gia dụng tại nhà</p>
+                    <div class="service-price">250.000đ <small>/lần</small></div>
+                    <button class="btn-book"
+                        onclick="event.stopPropagation(); openBookingPage('Sửa thiết bị gia dụng', 250000)">Đặt
+                        ngay</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Staff Section -->
+        <section id="staff" class="staff-section">
+            <h2 class="section-title">Nhân viên tiêu biểu</h2>
+            <div class="staff-grid">
+                <div class="staff-card" onclick="window.location.href='staff1.html'">
+                    <div class="staff-image">👨‍🔧</div>
+                    <div class="staff-info">
+                        <h4>Nguyễn Văn An</h4>
+                        <p>Chuyên: Dọn dẹp</p>
+                        <div class="staff-rating">★★★★★ (4.9)</div>
+                        <p>50+ đơn hoàn thành</p>
+                    </div>
+                </div>
+                <div class="staff-card" onclick="window.location.href='staff1.html'">
+                    <div class="staff-image">👩‍🔧</div>
+                    <div class="staff-info">
+                        <h4>Trần Thị Bình</h4>
+                        <p>Chuyên: Sửa chữa</p>
+                        <div class="staff-rating">★★★★★ (5.0)</div>
+                        <p>100+ đơn hoàn thành</p>
+                    </div>
+                </div>
+                <div class="staff-card" onclick="window.location.href='staff1.html'">
+                    <div class="staff-image">👨‍🔧</div>
+                    <div class="staff-info">
+                        <h4>Lê Văn Cường</h4>
+                        <p>Chuyên: Máy lạnh</p>
+                        <div class="staff-rating">★★★★☆ (4.8)</div>
+                        <p>80+ đơn hoàn thành</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="pricing-section">
+            <h2 class="section-title">Bảng giá dịch vụ</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Dọn dẹp</h3>
+                    <div class="price">250.000đ</div>
+                    <p>/giờ</p>
+                    <ul>
+                        <li>✓ Vệ sinh sàn nhà</li>
+                        <li>✓ Lau chùi bụi bẩn</li>
+                        <li>✓ Vệ sinh nhà vệ sinh</li>
+                    </ul>
+                    <button class="btn-book" onclick="openBookingPage('Dọn dẹp nhà cửa', 250000)">Đặt ngay</button>
+                </div>
+                <div class="pricing-card featured">
+                    <h3>Combo tuần</h3>
+                    <div class="price">1.200.000đ</div>
+                    <p>/tuần</p>
+                    <ul>
+                        <li>✓ Dọn dẹp 3 lần/tuần</li>
+                        <li>✓ Giặt thảm 1 lần</li>
+                        <li>✓ Ưu tiên lịch</li>
+                    </ul>
+                    <button class="btn-book" onclick="openBookingPage('Combo dọn dẹp tuần', 1200000)">Đặt ngay</button>
+                </div>
+                <div class="pricing-card">
+                    <h3>Sửa chữa</h3>
+                    <div class="price">200.000đ</div>
+                    <p>/lần</p>
+                    <ul>
+                        <li>✓ Kiểm tra miễn phí</li>
+                        <li>✓ Sửa chữa tại nhà</li>
+                        <li>✓ Bảo hành 30 ngày</li>
+                    </ul>
+                    <button class="btn-book" onclick="openBookingPage('Sửa chữa thiết bị', 200000)">Đặt ngay</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="contact-section">
+            <h2 class="section-title">Liên hệ với chúng tôi</h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3><i>📞</i> Hotline</h3>
+                    <p>1900 1234</p>
+                    <h3><i>📧</i> Email</h3>
+                    <p>support@homeservice.com</p>
+                    <h3><i>🏢</i> Địa chỉ</h3>
+                    <p>123 Đường ABC, Quận 1, TP.HCM</p>
+                </div>
+                <div class="contact-form">
+                    <h3>Gửi liên hệ</h3>
+                    <input type="text" id="contact-name" placeholder="Họ và tên">
+                    <input type="email" id="contact-email" placeholder="Email">
+                    <textarea id="contact-message" placeholder="Nội dung"></textarea>
+                    <button class="btn-send" onclick="sendContact()">Gửi</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 HomeService. All rights reserved.</p>
+    </footer>
+
+    <!-- ========== MODALS ========== -->
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('login-modal')">&times;</span>
+            <h2><i>🔐</i> Đăng nhập</h2>
+
+            <div class="role-selector">
+                <label>Đăng nhập với vai trò:</label>
+                <div class="role-options">
+                    <div class="role-option selected" onclick="selectRole('user', this)">
+                        <input type="radio" name="role" id="role-user" value="user" checked hidden>
+                        <div class="role-icon">👤</div>
+                        <div class="role-name">Người dùng</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('staff', this)">
+                        <input type="radio" name="role" id="role-staff" value="staff" hidden>
+                        <div class="role-icon">👨‍🔧</div>
+                        <div class="role-name">Nhân viên</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('admin', this)">
+                        <input type="radio" name="role" id="role-admin" value="admin" hidden>
+                        <div class="role-icon">👑</div>
+                        <div class="role-name">Quản trị</div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email hoặc Số điện thoại</label>
+                    <input type="text" id="username" placeholder="Nhập email hoặc số điện thoại" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                    <i class="input-icon" onclick="togglePassword('password')">👁️</i>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" id="remember"> Ghi nhớ
+                    </label>
+                    <a href="#" onclick="openForgotPasswordModal()">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-submit">Đăng nhập</button>
+            </form>
+
+            <div class="modal-footer">
+                Chưa có tài khoản? <a href="#" onclick="switchModal('register')">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+<div id="register-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('register-modal')">&times;</span>
+        <h2><i>📝</i> Đăng ký tài khoản</h2>
+        
+        <!-- Role Selector -->
+        <div class="role-selector">
+            <label>Đăng ký với vai trò:</label>
+            <div class="role-options">
+                <div class="role-option selected" onclick="selectRegisterRole('user', this)">
+                    <input type="radio" name="register-role" id="reg-role-user" value="user" checked hidden>
+                    <div class="role-icon">👤</div>
+                    <div class="role-name">Người dùng</div>
+                </div>
+                <div class="role-option" onclick="selectRegisterRole('staff', this)">
+                    <input type="radio" name="register-role" id="reg-role-staff" value="staff" hidden>
+                    <div class="role-icon">👨‍🔧</div>
+                    <div class="role-name">Nhân viên</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <form id="register-form" onsubmit="handleRegister(event)">
+            <!-- Họ và tên -->
+            <div class="form-group">
+                <label>Họ và tên</label>
+                <input type="text" id="reg-name" placeholder="Nhập họ và tên" required>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="reg-email" placeholder="Nhập email" required>
+            </div>
+
+            <!-- Số điện thoại -->
+            <div class="form-group">
+                <label>Số điện thoại</label>
+                <input type="tel" id="reg-phone" placeholder="Nhập số điện thoại" required>
+            </div>
+
+            <!-- Chuyên môn (cho nhân viên) - Ẩn mặc định -->
+            <div class="form-group" id="staff-specialty-group" style="display: none;">
+                <label>Chuyên môn (cho nhân viên)</label>
+                <select id="reg-specialty">
+                    <option value="">Chọn chuyên môn</option>
+                    <option value="cleaning">Dọn dẹp</option>
+                    <option value="repair">Sửa chữa</option>
+                    <option value="appliance">Điện máy</option>
+                    <option value="plumbing">Sửa ống nước</option>
+                    <option value="all-rounder">Đa năng</option>
+                </select>
+            </div>
+
+            <!-- Mật khẩu -->
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="reg-password" placeholder="••••••••" required
+                       onkeyup="checkPasswordStrength(this.value, 'reg-strength-bar')">
+                <i class="input-icon" onclick="togglePassword('reg-password')">👁️</i>
+                <div class="password-strength">
+                    <div class="strength-bar" id="reg-strength-bar"></div>
+                </div>
+            </div>
+
+            <!-- Xác nhận mật khẩu -->
+            <div class="form-group">
+                <label>Xác nhận mật khẩu</label>
+                <input type="password" id="reg-confirm-password" placeholder="••••••••" required>
+                <i class="input-icon" onclick="togglePassword('reg-confirm-password')">👁️</i>
+            </div>
+
+            <!-- Điều khoản -->
+            <div class="form-options">
+                <label class="checkbox">
+                    <input type="checkbox" id="terms" required> Tôi đồng ý với 
+                    <a href="#" onclick="showTerms()">điều khoản sử dụng</a>
+                </label>
+            </div>
+
+            <!-- Nút đăng ký -->
+            <button type="submit" class="btn-submit">Đăng ký</button>
+        </form>
+
+        <!-- Footer với link chuyển sang đăng nhập -->
+        <div class="modal-footer">
+            Đã có tài khoản? <a href="#" onclick="switchModal('login')">Đăng nhập</a>
+        </div>
+    </div>
+</div>
+
+<!-- Trong Reset Password Modal -->
+<div class="form-group">
+    <label>Mật khẩu mới</label>
+    <input type="password" id="new-password" placeholder="Nhập mật khẩu mới" required
+        onkeyup="checkPasswordStrength(this.value, 'reset-strength-bar')">
+    <i class="input-icon" onclick="togglePassword('new-password')">👁️</i>
+    <div class="password-strength">
+        <div class="strength-bar" id="reset-strength-bar"></div>
+    </div>
+</div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('forgot-modal')">&times;</span>
+            <h2><i>🔑</i> Quên mật khẩu</h2>
+
+            <form onsubmit="handleForgotPassword(event)">
+                <div class="form-group">
+                    <label>Email đăng ký</label>
+                    <input type="email" id="forgot-email" placeholder="Nhập email của bạn" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Gửi yêu cầu</button>
+            </form>
+
+            <div class="modal-footer">
+                <a href="#" onclick="switchModal('login')">Quay lại đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal (Thêm mới) -->
+    <div id="reset-password-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('reset-password-modal')">&times;</span>
+            <h2><i>🔐</i> Đặt lại mật khẩu</h2>
+
+            <form id="reset-password-form" onsubmit="handleResetPassword(event)">
+                <div class="form-group">
+                    <label>Email xác nhận</label>
+                    <input type="email" id="reset-email" value="" readonly class="readonly-field">
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu mới</label>
+                    <input type="password" id="new-password" placeholder="Nhập mật khẩu mới" required
+                        onkeyup="checkPasswordStrength(this.value)">
+                    <i class="input-icon" onclick="togglePassword('new-password')">👁️</i>
+                    <div class="password-strength">
+                        <div class="strength-bar" id="password-strength-bar"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu mới</label>
+                    <input type="password" id="confirm-new-password" placeholder="Xác nhận mật khẩu mới" required>
+                    <i class="input-icon" onclick="togglePassword('confirm-new-password')">👁️</i>
+                </div>
+
+                <button type="submit" class="btn-submit">Đặt lại mật khẩu</button>
+            </form>
+
+            <div class="modal-footer">
+                <a href="#" onclick="switchModal('login')">Quay lại đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content success-content">
+            <span class="close-modal" onclick="closeModal('success-modal')">&times;</span>
+            <div class="success-icon">✅</div>
+            <h3 id="success-title">Thành công!</h3>
+            <p id="success-message">Thao tác đã được thực hiện thành công.</p>
+            <button class="btn-submit" onclick="closeModal('success-modal')">Đóng</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

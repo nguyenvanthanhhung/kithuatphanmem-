@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dịch vụ - HomeService</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="booking-modal.css">
+    <style>
+        /* Services Page Specific Styles */
+        .services-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 20px;
+        }
+
+        .services-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .services-header h1 {
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .services-header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+        }
+
+        /* Search and Filter Bar */
+        .services-toolbar {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-wrapper {
+            flex: 2;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.2rem;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .search-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-wrapper {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .filter-wrapper select {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            transition: all 0.3s;
+        }
+
+        .filter-wrapper select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .filter-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+        .clear-filter {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .clear-filter:hover {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        /* Results info */
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .results-count {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .sort-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sort-wrapper select {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .sort-wrapper select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        /* Vertical Service Cards */
+        .services-vertical-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .service-vertical-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border-left: 5px solid transparent;
+        }
+
+        .service-vertical-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+            border-left-color: #667eea;
+        }
+
+        .service-vertical-card.featured {
+            background: linear-gradient(135deg, #ffffff, #f8faff);
+            border: 2px solid #ffd700;
+        }
+
+        .service-vertical-card.featured::before {
+            content: '🔥 Nổi bật';
+            position: absolute;
+            top: 20px;
+            right: -30px;
+            background: #ffd700;
+            color: #333;
+            padding: 5px 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 10px rgba(255,215,0,0.3);
+        }
+
+        .service-icon-large {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            flex-shrink: 0;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .service-vertical-card:hover .service-icon-large {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .service-content {
+            flex: 1;
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .service-header h3 {
+            font-size: 1.5rem;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .service-category {
+            padding: 5px 15px;
+            background: #f0f3ff;
+            color: #667eea;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .service-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .service-meta {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .meta-item i {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .meta-item strong {
+            color: #667eea;
+            font-size: 1.1rem;
+            margin-right: 3px;
+        }
+
+        .service-features {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .feature-tag {
+            padding: 4px 12px;
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .feature-tag i {
+            color: #28a745;
+            font-size: 0.8rem;
+        }
+
+        .service-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .service-price-large {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .service-price-large small {
+            font-size: 1rem;
+            color: #999;
+            font-weight: normal;
+            margin-left: 5px;
+        }
+
+        .service-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-detail {
+            padding: 10px 25px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-detail:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-book-now {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-book-now:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 20px;
+        }
+
+        .no-results-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .no-results h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .no-results p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .btn-reset {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .page-btn {
+            width: 45px;
+            height: 45px;
+            border: none;
+            background: white;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .page-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .page-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading skeleton */
+        .skeleton-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            animation: pulse 1.5s infinite;
+        }
+
+        .skeleton-icon {
+            width: 100px;
+            height: 100px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            flex-shrink: 0;
+        }
+
+        .skeleton-content {
+            flex: 1;
+        }
+
+        .skeleton-line {
+            height: 20px;
+            background: #e0e0e0;
+            margin-bottom: 10px;
+            border-radius: 10px;
+        }
+
+        .skeleton-line.short {
+            width: 60%;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .service-vertical-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+
+            .service-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .service-meta {
+                justify-content: center;
+            }
+
+            .service-features {
+                justify-content: center;
+            }
+
+            .service-footer {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .service-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn-detail, .btn-book-now {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Quick view modal */
+        .quick-view-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .quick-view-modal.active {
+            display: flex;
+        }
+
+        .quick-view-content {
+            background: white;
+            border-radius: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        .quick-view-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 25px;
+            color: white;
+            border-radius: 30px 30px 0 0;
+            position: relative;
+        }
+
+        .quick-view-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quick-view-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: white;
+            opacity: 0.8;
+            transition: all 0.3s;
+        }
+
+        .quick-view-close:hover {
+            opacity: 1;
+            transform: rotate(90deg);
+        }
+
+        .quick-view-body {
+            padding: 30px;
+        }
+
+        .quick-view-info {
+            margin-bottom: 20px;
+        }
+
+        .quick-view-info-item {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .quick-view-info-label {
+            width: 120px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .quick-view-info-value {
+            flex: 1;
+            color: #333;
+        }
+
+        .quick-view-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .quick-view-footer {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header (giống index.html) -->
+    <header>
+        <nav>
+            <div class="logo" onclick="window.location.href='index.html'">Home<span>Service</span></div>
+            <div class="nav-links">
+                <a href="index.html">Trang chủ</a>
+                <a href="services.html" class="active">Dịch vụ</a>
+                <a href="index.html#staff">Nhân viên</a>
+                <a href="index.html#pricing">Bảng giá</a>
+                <a href="index.html#contact">Liên hệ</a>
+                
+                <!-- Hiển thị khi chưa đăng nhập -->
+                <div id="login-section">
+                    <a href="#" class="btn-login" onclick="openModal('login')">Đăng nhập</a>
+                </div>
+                
+                <!-- Hiển thị khi đã đăng nhập -->
+                <div id="user-section" style="display: none;">
+                    <div class="user-dropdown">
+                        <span class="user-name" id="displayName">
+                            <i>👤</i> <span id="userName">Nguyễn Văn A</span>
+                        </span>
+                        <div class="dropdown-content" id="dropdown-menu">
+                            <!-- Menu sẽ được cập nhật theo role -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Services Page Content -->
+    <div class="services-page">
+        <div class="services-header">
+            <h1>📋 Tất cả dịch vụ</h1>
+            <p>Khám phá các dịch vụ chất lượng cao của chúng tôi</p>
+        </div>
+
+        <!-- Search and Filter Toolbar -->
+        <div class="services-toolbar">
+            <div class="search-wrapper">
+                <i>🔍</i>
+                <input type="text" id="searchInput" placeholder="Tìm kiếm dịch vụ..." onkeyup="filterServices()">
+            </div>
+            
+            <div class="filter-wrapper">
+                <i>📂</i>
+                <select id="categoryFilter" onchange="filterServices()">
+                    <option value="all">Tất cả danh mục</option>
+                    <option value="cleaning">Dọn dẹp</option>
+                    <option value="repair">Sửa chữa</option>
+                    <option value="appliance">Điện máy</option>
+                    <option value="plumbing">Sửa ống nước</option>
+                </select>
+            </div>
+
+            <button class="clear-filter" onclick="clearFilters()">
+                <i>⟲</i> Xóa bộ lọc
+            </button>
+        </div>
+
+        <!-- Results Info -->
+        <div class="results-info">
+            <div class="results-count" id="resultsCount">Hiển thị 8/8 dịch vụ</div>
+            <div class="sort-wrapper">
+                <span>Sắp xếp:</span>
+                <select id="sortSelect" onchange="sortServices()">
+                    <option value="default">Mặc định</option>
+                    <option value="price-asc">Giá tăng dần</option>
+                    <option value="price-desc">Giá giảm dần</option>
+                    <option value="name-asc">Tên A-Z</option>
+                    <option value="name-desc">Tên Z-A</option>
+                    <option value="popular">Phổ biến nhất</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Services List -->
+        <div id="servicesList" class="services-vertical-list">
+            <!-- Services will be loaded here by JavaScript -->
+            <div class="skeleton-card">
+                <div class="skeleton-icon"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-icon"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Results -->
+        <div id="noResults" class="no-results" style="display: none;">
+            <div class="no-results-icon">😕</div>
+            <h3>Không tìm thấy dịch vụ</h3>
+            <p>Không có dịch vụ nào phù hợp với tìm kiếm của bạn</p>
+            <button class="btn-reset" onclick="clearFilters()">Xóa bộ lọc</button>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination">
+            <button class="page-btn" onclick="changePage('prev')" id="prevPage" disabled>❮</button>
+            <button class="page-btn active" onclick="changePage(1)">1</button>
+            <button class="page-btn" onclick="changePage(2)">2</button>
+            <button class="page-btn" onclick="changePage(3)">3</button>
+            <button class="page-btn" onclick="changePage('next')" id="nextPage">❯</button>
+        </div>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div id="quickViewModal" class="quick-view-modal">
+        <div class="quick-view-content">
+            <div class="quick-view-header">
+                <h2><span id="quickViewIcon">🔧</span> <span id="quickViewTitle">Chi tiết dịch vụ</span></h2>
+                <span class="quick-view-close" onclick="closeQuickView()">&times;</span>
+            </div>
+            <div class="quick-view-body" id="quickViewBody">
+                <!-- Quick view content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ========== SERVICES DATA ==========
+    const servicesData = [
+        {
+            id: 1,
+            name: 'Dọn dẹp nhà cửa',
+            category: 'cleaning',
+            categoryName: 'Dọn dẹp',
+            price: 250000,
+            unit: 'giờ',
+            icon: '🧹',
+            description: 'Dịch vụ dọn dẹp chuyên nghiệp, sạch sẽ, nhanh chóng. Bao gồm vệ sinh sàn nhà, lau chùi bụi bẩn, vệ sinh nhà vệ sinh.',
+            features: [
+                'Vệ sinh sàn nhà',
+                'Lau chùi bụi bẩn',
+                'Vệ sinh nhà vệ sinh',
+                'Đổ rác'
+            ],
+            popular: true,
+            featured: true
+        },
+        {
+            id: 2,
+            name: 'Giặt sofa / thảm',
+            category: 'cleaning',
+            categoryName: 'Dọn dẹp',
+            price: 350000,
+            unit: 'bộ',
+            icon: '🛋️',
+            description: 'Làm sạch sofa, thảm với công nghệ hiện đại, loại bỏ vết bẩn cứng đầu, khử mùi hiệu quả.',
+            features: [
+                'Giặt sofa các loại',
+                'Giặt thảm',
+                'Khử mùi',
+                'Diệt khuẩn'
+            ],
+            popular: true,
+            featured: false
+        },
+        {
+            id: 3,
+            name: 'Sửa máy lạnh',
+            category: 'repair',
+            categoryName: 'Sửa chữa',
+            price: 300000,
+            unit: 'lần',
+            icon: '❄️',
+            description: 'Sửa chữa, bảo dưỡng máy lạnh chuyên nghiệp. Kiểm tra gas, vệ sinh dàn nóng lạnh, sửa chữa các lỗi thường gặp.',
+            features: [
+                'Kiểm tra gas',
+                'Vệ sinh dàn nóng lạnh',
+                'Sửa lỗi máy lạnh',
+                'Bảo dưỡng định kỳ'
+            ],
+            popular: true,
+            featured: false
+        },
+        {
+            id: 4,
+            name: 'Sửa thiết bị gia dụng',
+            category: 'repair',
+            categoryName: 'Sửa chữa',
+            price: 250000,
+            unit: 'lần',
+            icon: '🔧',
+            description: 'Sửa chữa các thiết bị gia dụng tại nhà: tủ lạnh, máy giặt, lò vi sóng, bếp từ...',
+            features: [
+                'Sửa tủ lạnh',
+                'Sửa máy giặt',
+                'Sửa lò vi sóng',
+                'Sửa bếp từ'
+            ],
+            popular: false,
+            featured: false
+        },
+        {
+            id: 5,
+            name: 'Sửa ống nước',
+            category: 'plumbing',
+            categoryName: 'Sửa ống nước',
+            price: 200000,
+            unit: 'lần',
+            icon: '💧',
+            description: 'Sửa chữa, thông tắc đường ống nước, lắp đặt thiết bị vệ sinh, xử lý rò rỉ nước.',
+            features: [
+                'Thông tắc cống',
+                'Sửa rò rỉ nước',
+                'Lắp đặt thiết bị vệ sinh',
+                'Sửa bồn cầu'
+            ],
+            popular: true,
+            featured: false
+        },
+        {
+            id: 6,
+            name: 'Sửa điện',
+            category: 'repair',
+            categoryName: 'Sửa chữa',
+            price: 200000,
+            unit: 'lần',
+            icon: '⚡',
+            description: 'Sửa chữa hệ thống điện dân dụng, thay bóng đèn, sửa công tắc, ổ cắm, đấu nối điện.',
+            features: [
+                'Sửa công tắc, ổ cắm',
+                'Thay bóng đèn',
+                'Đấu nối điện',
+                'Kiểm tra hệ thống điện'
+            ],
+            popular: false,
+            featured: false
+        },
+        {
+            id: 7,
+            name: 'Bảo trì máy lạnh',
+            category: 'appliance',
+            categoryName: 'Điện máy',
+            price: 500000,
+            unit: 'gói/tháng',
+            icon: '❄️',
+            description: 'Gói bảo trì máy lạnh định kỳ, giúp máy lạnh hoạt động bền bỉ, tiết kiệm điện.',
+            features: [
+                'Vệ sinh máy lạnh',
+                'Kiểm tra gas',
+                'Bảo dưỡng định kỳ',
+                'Ưu tiên sửa chữa'
+            ],
+            popular: false,
+            featured: true
+        },
+        {
+            id: 8,
+            name: 'Combo dọn dẹp tuần',
+            category: 'cleaning',
+            categoryName: 'Dọn dẹp',
+            price: 1200000,
+            unit: 'tuần',
+            icon: '🧹',
+            description: 'Combo dọn dẹp ưu đãi: dọn dẹp 3 lần/tuần, giặt thảm 1 lần, ưu tiên lịch đặt.',
+            features: [
+                'Dọn dẹp 3 lần/tuần',
+                'Giặt thảm 1 lần',
+                'Ưu tiên lịch đặt',
+                'Tiết kiệm 20%'
+            ],
+            popular: true,
+            featured: true
+        }
+    ];
+
+    // State variables
+    let currentPage = 1;
+    const itemsPerPage = 5;
+    let filteredServices = [...servicesData];
+    let currentSort = 'default';
+
+    // ========== LOAD SERVICES ==========
+    function loadServices() {
+        const servicesList = document.getElementById('servicesList');
+        const noResults = document.getElementById('noResults');
+        const resultsCount = document.getElementById('resultsCount');
+        
+        if (!servicesList) return;
+        
+        // Get search and filter values
+        const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+        const category = document.getElementById('categoryFilter')?.value || 'all';
+        
+        // Filter services
+        filteredServices = servicesData.filter(service => {
+            const matchesSearch = searchTerm === '' || 
+                service.name.toLowerCase().includes(searchTerm) ||
+                service.description.toLowerCase().includes(searchTerm) ||
+                service.features.some(f => f.toLowerCase().includes(searchTerm));
+            
+            const matchesCategory = category === 'all' || service.category === category;
+            
+            return matchesSearch && matchesCategory;
+        });
+        
+        // Apply sorting
+        applySort();
+        
+        // Update results count
+        if (resultsCount) {
+            resultsCount.textContent = `Hiển thị ${filteredServices.length}/${servicesData.length} dịch vụ`;
+        }
+        
+        // Check if no results
+        if (filteredServices.length === 0) {
+            servicesList.style.display = 'none';
+            if (noResults) noResults.style.display = 'block';
+            const pagination = document.getElementById('pagination');
+            if (pagination) pagination.style.display = 'none';
+            return;
+        } else {
+            servicesList.style.display = 'flex';
+            if (noResults) noResults.style.display = 'none';
+            const pagination = document.getElementById('pagination');
+            if (pagination) pagination.style.display = 'flex';
+        }
+        
+        // Pagination
+        const totalPages = Math.ceil(filteredServices.length / itemsPerPage);
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const paginatedServices = filteredServices.slice(startIndex, endIndex);
+        
+        // Generate HTML
+        servicesList.innerHTML = paginatedServices.map(service => {
+            return `
+            <div class="service-vertical-card ${service.featured ? 'featured' : ''}" onclick="quickView(${service.id})">
+                <div class="service-icon-large">${service.icon}</div>
+                
+                <div class="service-content">
+                    <div class="service-header">
+                        <h3>${service.name}</h3>
+                        <span class="service-category">${service.categoryName}</span>
+                    </div>
+                    
+                    <p class="service-description">${service.description}</p>
+                    
+                    <div class="service-features">
+                        ${service.features.slice(0, 4).map(feature => `
+                            <span class="feature-tag">
+                                <i>✓</i> ${feature}
+                            </span>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="service-footer">
+                        <div class="service-price-large">
+                            ${formatPrice(service.price)} <small>/${service.unit}</small>
+                        </div>
+                        
+                        <div class="service-actions">
+                            <button class="btn-detail" onclick="event.stopPropagation(); quickView(${service.id})">
+                                <i>👁️</i> Chi tiết
+                            </button>
+                            <button class="btn-book-now" onclick="event.stopPropagation(); bookService(${service.id})">
+                                <i>📝</i> Đặt ngay
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `}).join('');
+        
+        // Update pagination
+        updatePagination(totalPages);
+    }
+
+    function filterServices() {
+        currentPage = 1;
+        loadServices();
+    }
+
+    function clearFilters() {
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const sortSelect = document.getElementById('sortSelect');
+        
+        if (searchInput) searchInput.value = '';
+        if (categoryFilter) categoryFilter.value = 'all';
+        if (sortSelect) sortSelect.value = 'default';
+        
+        currentSort = 'default';
+        currentPage = 1;
+        loadServices();
+    }
+
+    // ========== SORT FUNCTIONS ==========
+    function sortServices() {
+        const sortSelect = document.getElementById('sortSelect');
+        if (sortSelect) {
+            currentSort = sortSelect.value;
+        }
+        currentPage = 1;
+        loadServices();
+    }
+
+    function applySort() {
+        switch(currentSort) {
+            case 'price-asc':
+                filteredServices.sort((a, b) => a.price - b.price);
+                break;
+            case 'price-desc':
+                filteredServices.sort((a, b) => b.price - a.price);
+                break;
+            case 'name-asc':
+                filteredServices.sort((a, b) => a.name.localeCompare(b.name));
+                break;
+            case 'name-desc':
+                filteredServices.sort((a, b) => b.name.localeCompare(a.name));
+                break;
+            case 'popular':
+                filteredServices.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
+                break;
+            default:
+                filteredServices.sort((a, b) => a.id - b.id);
+        }
+    }
+
+    // ========== PAGINATION FUNCTIONS ==========
+    function changePage(page) {
+        const totalPages = Math.ceil(filteredServices.length / itemsPerPage);
+        
+        if (page === 'prev') {
+            if (currentPage > 1) currentPage--;
+        } else if (page === 'next') {
+            if (currentPage < totalPages) currentPage++;
+        } else {
+            currentPage = page;
+        }
+        
+        loadServices();
+    }
+
+    function updatePagination(totalPages) {
+        const pagination = document.getElementById('pagination');
+        const prevBtn = document.getElementById('prevPage');
+        const nextBtn = document.getElementById('nextPage');
+        
+        if (!pagination || !prevBtn || !nextBtn) return;
+        
+        // Update prev/next buttons
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+        
+        // Remove existing page buttons (except prev and next)
+        const pageButtons = pagination.querySelectorAll('.page-btn:not(#prevPage):not(#nextPage)');
+        pageButtons.forEach(btn => btn.remove());
+        
+        // Generate new page buttons
+        for (let i = 1; i <= totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+            btn.textContent = i;
+            btn.onclick = function() { changePage(i); };
+            prevBtn.insertAdjacentElement('afterend', btn);
+        }
+    }
+
+    // ========== QUICK VIEW ==========
+    function quickView(serviceId) {
+        const service = servicesData.find(s => s.id === serviceId);
+        if (!service) return;
+        
+        const modal = document.getElementById('quickViewModal');
+        const body = document.getElementById('quickViewBody');
+        const title = document.getElementById('quickViewTitle');
+        const icon = document.getElementById('quickViewIcon');
+        
+        if (!modal || !body || !title || !icon) return;
+        
+        title.textContent = service.name;
+        icon.textContent = service.icon;
+        
+        body.innerHTML = `
+            <div class="quick-view-info">
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Danh mục:</span>
+                    <span class="quick-view-info-value">${service.categoryName}</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Giá:</span>
+                    <span class="quick-view-info-value"><strong style="color: #667eea;">${formatPrice(service.price)}</strong> /${service.unit}</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Mô tả:</span>
+                    <span class="quick-view-info-value">${service.description}</span>
+                </div>
+                <div class="quick-view-info-item">
+                    <span class="quick-view-info-label">Tính năng:</span>
+                    <div class="quick-view-features">
+                        ${service.features.map(feature => `
+                            <span class="feature-tag">
+                                <i>✓</i> ${feature}
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-view-footer">
+                <button class="btn-detail" style="flex: 1;" onclick="closeQuickView()">
+                    <i>✖️</i> Đóng
+                </button>
+                <button class="btn-book-now" style="flex: 2;" onclick="bookService(${service.id})">
+                    <i>📝</i> Đặt dịch vụ này
+                </button>
+            </div>
+        `;
+        
+        modal.classList.add('active');
+    }
+
+    function closeQuickView() {
+        const modal = document.getElementById('quickViewModal');
+        if (modal) modal.classList.remove('active');
+    }
+
+    // ========== BOOK SERVICE ==========
+    function bookService(serviceId) {
+        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        
+        if (!isLoggedIn) {
+            alert('Vui lòng đăng nhập để đặt dịch vụ!');
+            openModal('login');
+            return;
+        }
+        
+        const service = servicesData.find(s => s.id === serviceId);
+        if (service) {
+            sessionStorage.setItem('selectedService', JSON.stringify({
+                id: service.id,
+                name: service.name,
+                price: service.price
+            }));
+            
+            window.location.href = 'booking.html';
+        }
+    }
+
+    // ========== INITIALIZE ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        loadServices();
+        
+        // Add event listener for search input with debounce
+        let timeout;
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => filterServices(), 300);
+            });
+        }
+    });
+
+    // ========== UTILITY FUNCTIONS ==========
+    function formatPrice(price) {
+        return new Intl.NumberFormat('vi-VN', {
+            style: 'currency',
+            currency: 'VND'
+        }).format(price).replace('₫', 'đ');
+    }
+</script>
+
+    <script src="script.js"></script>
+</body>
+</html>

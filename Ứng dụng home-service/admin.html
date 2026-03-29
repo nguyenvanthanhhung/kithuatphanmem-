@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HomeService</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+    <div class="admin-dashboard">
+        <!-- Header -->
+        <!-- Trong phần admin-header, cập nhật admin-profile và thêm dropdown -->
+        <div class="admin-header">
+            <div class="header-content">
+                <h1><i>👑</i> Quản trị hệ thống HomeService</h1>
+                <p>Xin chào, Admin | <span id="currentDate"></span></p>
+            </div>
+            <div class="admin-actions">
+                <button class="btn-notification" onclick="showNotification('Chức năng đang phát triển', 'info')">
+                    <i>🔔</i>
+                    <span class="badge">5</span>
+                </button>
+                <div class="admin-profile" onclick="toggleDropdown()">
+                    <span class="avatar" id="adminAvatar">👨‍💼</span>
+                    <span class="name" id="adminName">Admin</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Menu Dropdown - Giống staff nhưng chỉ 2 mục -->
+        <div id="userMenuDropdown" class="user-menu-dropdown">
+            <a href="#" onclick="showChangePasswordModal(); return false;">
+                <i>🔒</i> Đổi mật khẩu
+            </a>
+            <a href="#" onclick="logout(); return false;">
+                <i>🚪</i> Đăng xuất
+            </a>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-details">
+                    <h3>Tổng người dùng</h3>
+                    <div class="stat-number">1,234</div>
+                    <span class="stat-change positive">+12%</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👨‍🔧</div>
+                <div class="stat-details">
+                    <h3>Nhân viên</h3>
+                    <div class="stat-number">56</div>
+                    <span class="stat-change positive">+5</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-details">
+                    <h3>Đơn dịch vụ</h3>
+                    <div class="stat-number">892</div>
+                    <span class="stat-change positive">+23</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-details">
+                    <h3>Doanh thu</h3>
+                    <div class="stat-number">248.5M</div>
+                    <span class="stat-change positive">+15%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <!-- Quick Actions - Cập nhật phần này -->
+        <div class="quick-actions">
+            <h2><i>⚡</i> Thao tác nhanh</h2>
+            <div class="action-buttons">
+                <button onclick="showSection('users')" class="action-btn users">
+                    <i>👥</i>
+                    <span>Quản lý người dùng</span>
+                </button>
+                <button onclick="showSection('staff')" class="action-btn staff">
+                    <i>👨‍🔧</i>
+                    <span>Quản lý nhân viên</span>
+                </button>
+                <button onclick="showSection('orders')" class="action-btn orders">
+                    <i>📋</i>
+                    <span>Quản lý đơn đặt</span>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- Main Content -->
+        <div class="content-area">
+            <!-- Section: Quản lý người dùng -->
+            <div id="users-section" class="content-section active">
+                <div class="section-header">
+                    <h2><i>👥</i> Quản lý người dùng</h2>
+                    <div class="header-actions">
+                        <input type="text" placeholder="🔍 Tìm kiếm..." class="search-input">
+                        <button class="btn-primary" onclick="addNewUser()">
+                            <i>➕</i> Thêm mới
+                        </button>
+                        <button class="btn-export">
+                            <i>📥</i> Xuất Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterTable('all', 'users')">Tất cả</button>
+                    <button class="filter-tab" onclick="filterTable('active', 'users')">Đang hoạt động</button>
+                    <button class="filter-tab" onclick="filterTable('locked', 'users')">Tạm khóa</button>
+                </div>
+
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox"></th>
+                            <th>ID</th>
+                            <th>Người dùng</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Ngày đăng ký</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="checkbox"></td>
+                            <td>#001</td>
+                            <td>
+                                <div class="user-info">
+                                    <span class="user-avatar">👤</span>
+                                    <span>Nguyễn Văn A</span>
+                                </div>
+                            </td>
+                            <td>nguyenvana@email.com</td>
+                            <td>0123456789</td>
+                            <td>15/03/2026</td>
+                            <td><span class="badge active">Hoạt động</span></td>
+                            <td>
+                                <button class="btn-icon view" title="Xem"><i>👁️</i></button>
+                                <button class="btn-icon lock" title="Khóa"><i>🔒</i></button>
+                                <button class="btn-icon delete" title="Xóa"><i>🗑️</i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox"></td>
+                            <td>#002</td>
+                            <td>
+                                <div class="user-info">
+                                    <span class="user-avatar">👤</span>
+                                    <span>Trần Thị B</span>
+                                </div>
+                            </td>
+                            <td>tranthib@email.com</td>
+                            <td>0987654321</td>
+                            <td>14/03/2026</td>
+                            <td><span class="badge locked">Đã khóa</span></td>
+                            <td>
+                                <button class="btn-icon view" title="Xem"><i>👁️</i></button>
+                                <button class="btn-icon unlock" title="Mở khóa"><i>🔓</i></button>
+                                <button class="btn-icon delete" title="Xóa"><i>🗑️</i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="pagination">
+                    <button class="page-btn">❮</button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                    <button class="page-btn">4</button>
+                    <button class="page-btn">❯</button>
+                </div>
+            </div>
+
+            <!-- Section: Quản lý nhân viên -->
+            <div id="staff-section" class="content-section">
+                <div class="section-header">
+                    <h2><i>👨‍🔧</i> Quản lý nhân viên</h2>
+                    <div class="header-actions">
+                        <input type="text" placeholder="🔍 Tìm kiếm..." class="search-input">
+                        <button class="btn-primary" onclick="addNewStaff()">
+                            <i>➕</i> Thêm nhân viên
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterTable('all', 'staff')">Tất cả</button>
+                    <button class="filter-tab" onclick="filterTable('active', 'staff')">Đang làm</button>
+                    <button class="filter-tab" onclick="filterTable('locked', 'staff')">Tạm nghỉ</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox"></th>
+                            <th>ID</th>
+                            <th>Nhân viên</th>
+                            <th>Chuyên môn</th>
+                            <th>Số điện thoại</th>
+                            <th>Kinh nghiệm</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="checkbox"></td>
+                            <td>#SV001</td>
+                            <td>
+                                <div class="user-info">
+                                    <span class="user-avatar">👨‍🔧</span>
+                                    <span>Nguyễn Văn An</span>
+                                </div>
+                            </td>
+                            <td>Dọn dẹp</td>
+                            <td>0912345678</td>
+                            <td>3 năm</td>
+                            <td><span class="badge active">Đang làm</span></td>
+                            <td>
+                                <button class="btn-icon view"><i>👁️</i></button>
+                                <button class="btn-icon edit"><i>✏️</i></button>
+                                <button class="btn-icon lock"><i>🔒</i></button>
+                                <button class="btn-icon delete"><i>🗑️</i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox"></td>
+                            <td>#SV002</td>
+                            <td>
+                                <div class="user-info">
+                                    <span class="user-avatar">👩‍🔧</span>
+                                    <span>Trần Thị Bình</span>
+                                </div>
+                            </td>
+                            <td>Sửa chữa</td>
+                            <td>0923456789</td>
+                            <td>5 năm</td>
+                            <td><span class="badge active">Đang làm</span></td>
+                            <td>
+                                <button class="btn-icon view"><i>👁️</i></button>
+                                <button class="btn-icon edit"><i>✏️</i></button>
+                                <button class="btn-icon lock"><i>🔒</i></button>
+                                <button class="btn-icon delete"><i>🗑️</i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Section: Quản lý dịch vụ -->
+            <div id="services-section" class="content-section">
+                <div class="section-header">
+                    <h2><i>🔧</i> Quản lý dịch vụ</h2>
+                    <div class="header-actions">
+                        <input type="text" placeholder="🔍 Tìm kiếm..." class="search-input">
+                        <button class="btn-primary">
+                            <i>➕</i> Thêm dịch vụ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active">Tất cả</button>
+                    <button class="filter-tab">Dọn dẹp</button>
+                    <button class="filter-tab">Sửa chữa</button>
+                    <button class="filter-tab">Điện máy</button>
+                </div>
+
+                <div class="service-grid">
+                    <div class="service-card">
+                        <div class="service-icon">🧹</div>
+                        <h3>Dọn dẹp nhà cửa</h3>
+                        <p class="service-price">250.000đ/giờ</p>
+                        <div class="service-actions">
+                            <button class="btn-icon"><i>👁️</i></button>
+                            <button class="btn-icon"><i>✏️</i></button>
+                            <button class="btn-icon"><i>🗑️</i></button>
+                        </div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon">❄️</div>
+                        <h3>Sửa máy lạnh</h3>
+                        <p class="service-price">300.000đ/lần</p>
+                        <div class="service-actions">
+                            <button class="btn-icon"><i>👁️</i></button>
+                            <button class="btn-icon"><i>✏️</i></button>
+                            <button class="btn-icon"><i>🗑️</i></button>
+                        </div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon">🔧</div>
+                        <h3>Sửa thiết bị</h3>
+                        <p class="service-price">250.000đ/lần</p>
+                        <div class="service-actions">
+                            <button class="btn-icon"><i>👁️</i></button>
+                            <button class="btn-icon"><i>✏️</i></button>
+                            <button class="btn-icon"><i>🗑️</i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Quản lý đơn hàng -->
+            <div id="orders-section" class="content-section">
+                <div class="section-header">
+                    <h2><i>📋</i> Quản lý đơn hàng</h2>
+                    <div class="header-actions">
+                        <input type="text" placeholder="🔍 Tìm kiếm..." class="search-input">
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterTable('all', 'orders')">Tất cả</button>
+                    <button class="filter-tab" onclick="filterTable('pending', 'orders')">Chờ xác nhận</button>
+                    <button class="filter-tab" onclick="filterTable('processing', 'orders')">Đang xử lý</button>
+                    <button class="filter-tab" onclick="filterTable('completed', 'orders')">Hoàn thành</button>
+                    <button class="filter-tab" onclick="filterTable('cancelled', 'orders')">Đã hủy</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Dịch vụ</th>
+                            <th>Nhân viên</th>
+                            <th>Ngày</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th> <!-- Cột này đang bị thiếu -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#BK001</td>
+                            <td>Nguyễn Văn A</td>
+                            <td>Dọn dẹp</td>
+                            <td>Nguyễn Văn An</td>
+                            <td>15/03/2026</td>
+                            <td>260.000đ</td>
+                            <td><span class="badge pending">Chờ xác nhận</span></td>
+                            <td>
+                                <button class="btn-icon" onclick="viewDetails('order', '${order.id}')"
+                                    title="Xem"><i>👁️</i></button>
+                                <button class="btn-icon approve" onclick="approveOrder('${order.id}')"
+                                    title="Duyệt"><i>✅</i></button>
+                                <button class="btn-icon reject" onclick="rejectOrder('${order.id}')"
+                                    title="Từ chối"><i>❌</i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>

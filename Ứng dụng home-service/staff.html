@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - HomeService</title>
+    <link rel="stylesheet" href="staff.css">
+    <style>
+        /* Additional styles for staff dashboard */
+
+        /* User Menu Dropdown */
+        .user-menu-dropdown {
+            display: none;
+            position: absolute;
+            right: 30px;
+            top: 100px;
+            background: white;
+            min-width: 200px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+        }
+
+        .user-menu-dropdown.show {
+            display: block;
+        }
+
+        .user-menu-dropdown a {
+            color: #333;
+            text-decoration: none;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+
+        .user-menu-dropdown a:hover {
+            background: #f0f3ff;
+            padding-left: 24px;
+        }
+
+        .user-menu-dropdown a i {
+            width: 24px;
+            color: #667eea;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #333;
+            transform: rotate(90deg);
+        }
+
+        .modal-content h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: #666;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Profile Info */
+        .profile-info {
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar-large {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+        }
+
+        .avatar-icon {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+            border: 4px solid white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .change-avatar {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 35px;
+            height: 35px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .change-avatar:hover {
+            transform: scale(1.1);
+            background: #f0f3ff;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .info-item {
+            background: #f8faff;
+            padding: 15px;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .info-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-item label {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item span {
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Profile Actions */
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-edit {
+            background: none;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-edit:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-change-password {
+            background: none;
+            border: 2px solid #ffc107;
+            color: #ffc107;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-change-password:hover {
+            background: #ffc107;
+            color: white;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Order Detail Modal */
+        .order-detail-content {
+            background: #f8faff;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .detail-header h3 {
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .detail-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .detail-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .detail-badge.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .detail-badge.in-progress {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .detail-badge.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-info-item {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .detail-info-label {
+            display: block;
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-info-value {
+            color: #333;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .detail-info-value.small {
+            font-size: 0.95rem;
+            font-weight: normal;
+        }
+
+        .detail-total {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .detail-notes {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: #856404;
+            font-size: 0.95rem;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Schedule Notes */
+        .schedule-notes {
+            font-size: 0.9rem;
+            color: #666;
+            margin: 5px 0;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        /* Button Block */
+        .btn-block {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+            font-size: 16px;
+            background: #f8faff;
+            border-radius: 15px;
+        }
+
+        /* Confirm Actions */
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+        .btn-confirm {
+            flex: 1;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm:hover {
+            background: #5a67d8;
+        }
+
+        /* Password Strength */
+        .password-strength {
+            margin-top: 0.5rem;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s;
+        }
+
+        .strength-bar.weak {
+            background: #dc3545;
+        }
+
+        .strength-bar.medium {
+            background: #ffc107;
+        }
+
+        .strength-bar.strong {
+            background: #667eea;
+        }
+
+        /* Nút chuyển tháng/tuần */
+        #scheduleNav .btn-icon {
+            font-size: 14px;
+            border-radius: 30px;
+            padding: 8px 18px;
+            background: linear-gradient(145deg, #ffffff, #f2f6ff);
+            border: 1px solid #dcdcdc;
+        }
+
+        #scheduleNav .btn-icon:hover {
+            background: linear-gradient(145deg, #e8f0ff, #ffffff);
+            border-color: #b6bde8;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Service grid */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        
+        .service-card {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            transition: .3s;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102,126,234,.2);
+        }
+        
+        .service-price {
+            color: #667eea;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .service-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Tasks list */
+        .tasks-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .task-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .task-header h3 {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .task-info p {
+            margin: 8px 0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-section {
+            margin: 15px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* History Table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th {
+            background: #f8faff;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .history-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #666;
+        }
+
+        .history-table tr:hover {
+            background: #f8faff;
+        }
+
+        /* Calendar Grid */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+            padding: 10px;
+            background: #f8faff;
+            border-radius: 10px;
+        }
+
+        .calendar-day {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 10px;
+            min-height: 120px;
+            position: relative;
+        }
+
+        .day-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #f8faff;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .day-shift {
+            font-size: 12px;
+            padding: 3px 6px;
+            border-radius: 5px;
+            margin: 3px 0;
+        }
+
+        .day-shift.morning {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .day-shift.afternoon {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .day-shift.evening {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 20px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-tab:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+            color: white;
+        }
+
+        /* Status badges */
+        .badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge.confirmed {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .badge.in-progress {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge.approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge.rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Action buttons */
+        .btn-icon {
+            width: auto;
+            height: auto;
+            padding: 6px 12px;
+            border: none;
+            background: #f8faff;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .btn-icon i {
+            font-size: 14px;
+        }
+
+        .btn-icon.accept { 
+            background: #28a745; 
+            color: white;
+        }
+        .btn-icon.accept:hover { 
+            background: #218838; 
+            transform: translateY(-2px);
+        }
+
+        .btn-icon.reject { 
+            background: #dc3545; 
+            color: white;
+        }
+        .btn-icon.reject:hover { 
+            background: #c82333; 
+            transform: translateY(-2px);
+        }
+
+        .btn-icon.start { 
+            background: #17a2b8; 
+            color: white;
+        }
+        .btn-icon.start:hover { 
+            background: #138496; 
+            transform: translateY(-2px);
+        }
+
+        .btn-icon.update { 
+            background: #ffc107; 
+            color: #333;
+        }
+        .btn-icon.update:hover { 
+            background: #e0a800; 
+            transform: translateY(-2px);
+        }
+
+        .btn-icon.complete { 
+            background: #28a745; 
+            color: white;
+        }
+        .btn-icon.complete:hover { 
+            background: #218838; 
+            transform: translateY(-2px);
+        }
+
+        .btn-icon.cancel { 
+            background: #dc3545; 
+            color: white;
+        }
+        .btn-icon.cancel:hover { 
+            background: #c82333; 
+            transform: translateY(-2px);
+        }
+
+        .btn-icon.view { 
+            background: #667eea; 
+            color: white;
+        }
+        .btn-icon.view:hover { 
+            background: #5a67d8; 
+            transform: translateY(-2px);
+        }
+
+        /* Schedule status */
+        .schedule-item.pending {
+            border-left: 4px solid #ffc107;
+        }
+        .schedule-item.approved {
+            border-left: 4px solid #28a745;
+        }
+        .schedule-item.rejected {
+            border-left: 4px solid #dc3545;
+        }
+
+        /* Detail modal */
+        .detail-info-item.full-width {
+            grid-column: span 2;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .btn-icon {
+                padding: 4px 8px;
+                font-size: 12px;
+            }
+            .detail-info-item.full-width {
+                grid-column: span 1;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .profile-actions {
+                flex-direction: column;
+            }
+            .detail-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .action-btn {
+            min-height: 84px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #fff, #f4f7ff);
+            border: 2px solid #e9ecff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            transition: .25s;
+            box-shadow: 0 6px 18px rgba(0,0,0,.06);
+            cursor: pointer;
+            padding: 20px;
+            align-items: center;
+        }
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 26px rgba(0,0,0,.10);
+        }
+        .action-btn i {
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .action-btn.active {
+            border-color: #aab2ff;
+            box-shadow: 0 10px 28px rgba(102,126,234,.25);
+            outline: 4px solid rgba(102,126,234,.15);
+        }
+
+        /* Section header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .section-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        /* Search input */
+        .search-input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            width: 250px;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Content sections */
+        .content-section {
+            display: none;
+            animation: fadeView 0.45s ease;
+        }
+        .content-section.active {
+            display: block;
+        }
+        @keyframes fadeView {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div id="pageLoading" style="
+        position:fixed; inset:0; background:#ffffffcc;
+        backdrop-filter:blur(5px);
+        display:none; align-items:center; justify-content:center;
+        z-index:5000;">
+        <div class="spinner" style="
+            width:48px;height:48px;border-radius:50%;
+            border:4px solid #ddd;border-top-color:#667eea;
+            animation:spin 0.8s linear infinite;"></div>
+    </div>
+
+    <div class="staff-dashboard">
+        <!-- Header -->
+        <div class="staff-header">
+            <div class="header-content">
+                <h1><i>👨‍🔧</i> Bảng điều khiển nhân viên</h1>
+                <p>Xin chào, <span id="staffName">Nguyễn Văn An</span> | <span id="currentDate"></span></p>
+            </div>
+            <div class="staff-actions">
+                <button class="btn-notification" onclick="showNotification('Chức năng đang phát triển', 'info')">
+                    <i>🔔</i>
+                    <span class="badge">3</span>
+                </button>
+                <div class="staff-profile" onclick="toggleUserMenu()">
+                    <span class="avatar" id="staffAvatar">👨‍🔧</span>
+                    <span class="name" id="staffNameDisplay">Nguyễn Văn An</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Menu Dropdown -->
+        <div id="userMenuDropdown" class="user-menu-dropdown">
+            <a href="#" onclick="showSection('profile')">
+                <i>👤</i> Thông tin cá nhân
+            </a>
+            <a href="#" onclick="logout()">
+                <i>🚪</i> Đăng xuất
+            </a>
+        </div>
+
+        <!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card" onclick="filterOrders('in-progress')" style="cursor: pointer;">
+        <div class="stat-icon">📋</div>
+        <div class="stat-details">
+            <h3>Đơn đang làm</h3>
+            <div class="stat-number">0</div>
+            <span class="stat-label">Đang làm: 0</span>
+        </div>
+    </div>
+    <div class="stat-card" onclick="filterOrders('completed')" style="cursor: pointer;">
+        <div class="stat-icon">✅</div>
+        <div class="stat-details">
+            <h3>Hoàn thành</h3>
+            <div class="stat-number">0</div>
+            <span class="stat-label">Hoàn thành: 0</span>
+        </div>
+    </div>
+    <div class="stat-card" onclick="showRatingDetails()" style="cursor: pointer;">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-details">
+            <h3>Đánh giá</h3>
+            <div class="stat-number">4.9</div>
+            <span class="stat-label">/5.0 (0 đánh giá)</span>
+        </div>
+    </div>
+    <div class="stat-card" onclick="showIncomeDetails()" style="cursor: pointer;">
+        <div class="stat-icon">💰</div>
+        <div class="stat-details">
+            <h3>Thu nhập</h3>
+            <div class="stat-number">0đ</div>
+            <span class="stat-label">Hoa hồng 30%</span>
+        </div>
+    </div>
+</div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2><i>⚡</i> Thao tác nhanh</h2>
+            <div class="action-buttons">
+                <button class="action-btn" data-section="orders" onclick="showSection('orders')">
+                    <i>📄</i><span>Quản lý đơn đặt</span>
+                </button>
+                <button class="action-btn" data-section="services" onclick="showSection('services')">
+                    <i>🛠️</i><span>Quản lý dịch vụ</span>
+                </button>
+                <button class="action-btn" data-section="schedule" onclick="showSection('schedule')">
+                    <i>📅</i><span>Quản lý lịch làm việc</span>
+                </button>
+                <button class="action-btn" data-section="profile" onclick="showSection('profile')">
+                    <i>👤</i><span>Trang cá nhân</span>
+                </button>
+                
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-area">
+            <!-- Section: Quản lý đơn đặt -->
+            <div id="orders-section" class="content-section">
+                <div class="section-header">
+                    <h2><i>📋</i> Quản lý đơn đặt</h2>
+                    <div class="header-actions">
+                        <input type="text" placeholder="🔍 Tìm kiếm..." class="search-input" onkeyup="searchOrders()">
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterOrders('all')">Tất cả</button>
+                    <button class="filter-tab" onclick="filterOrders('pending')">Chờ xác nhận</button>
+                    <button class="filter-tab" onclick="filterOrders('confirmed')">Đã xác nhận</button>
+                    <button class="filter-tab" onclick="filterOrders('in-progress')">Đang thực hiện</button>
+                    <button class="filter-tab" onclick="filterOrders('completed')">Hoàn thành</button>
+                </div>
+
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Dịch vụ</th>
+                            <th>Ngày</th>
+                            <th>Giờ</th>
+                            <th>Địa chỉ</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Orders will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Section: Quản lý dịch vụ -->
+<div id="services-section" class="content-section">
+    <div class="section-header">
+        <h2><i>🛠️</i> Quản lý dịch vụ</h2>
+        <div class="header-actions" style="display: flex; gap: 10px; align-items: center;">
+            <!-- THÊM Ô TÌM KIẾM NÀY -->
+            <div style="position: relative; display: flex; align-items: center;">
+                <input type="text" 
+                       id="searchService" 
+                       class="search-input" 
+                       placeholder="🔍 Tìm kiếm dịch vụ..." 
+                       onkeyup="searchServices()"
+                       style="padding-right: 35px; width: 250px;">
+                <span onclick="document.getElementById('searchService').value = ''; searchServices();" 
+                      style="position: absolute; right: 10px; cursor: pointer; color: #999; font-size: 18px;"
+                      title="Xóa tìm kiếm">×</span>
+            </div>
+            <!-- KẾT THÚC Ô TÌM KIẾM -->
+            
+            <button class="btn-primary" onclick="openServiceModal()">
+                <i>➕</i> Thêm dịch vụ
+            </button>
+        </div>
+    </div>
+
+    <div class="service-grid" id="staffServicesGrid">
+        <!-- Services will be loaded here -->
+    </div>
+</div>
+
+            <!-- Section: Thông tin cá nhân -->
+            <div id="profile-section" class="content-section">
+                <div class="section-header">
+                    <h2><i>👤</i> Thông tin cá nhân</h2>
+                    <div class="profile-actions">
+                        <button class="btn-edit" onclick="openEditProfileModal()">
+                            <i>✏️</i> Chỉnh sửa
+                        </button>
+                        <button class="btn-change-password" onclick="openChangePasswordModal()">
+                            <i>🔐</i> Đổi mật khẩu
+                        </button>
+                        <button class="btn-logout" onclick="logout()">
+                            <i>🚪</i> Đăng xuất
+                        </button>
+                    </div>
+                </div>
+
+                <div class="profile-info">
+                    <div class="profile-avatar-large">
+                        <span class="avatar-icon" id="profileAvatar">👨‍🔧</span>
+                        <button class="change-avatar" onclick="showNotification('Chức năng đang phát triển', 'info')">📷</button>
+                    </div>
+
+                    <div class="info-grid" id="profileInfo">
+                        <!-- Profile info will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Quản lý lịch làm việc -->
+<div id="schedule-section" class="content-section">
+    <div class="section-header">
+        <h2><i>📅</i> Quản lý lịch làm việc</h2>
+        <div class="header-actions" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <!-- THÊM Ô TÌM KIẾM NÀY -->
+            <div style="position: relative; display: flex; align-items: center;">
+                <input type="text" 
+                       id="searchSchedule" 
+                       class="search-input" 
+                       placeholder="🔍 Tìm kiếm lịch..." 
+                       onkeyup="searchSchedule()"
+                       style="padding-right: 35px; width: 250px;">
+                <span onclick="document.getElementById('searchSchedule').value = ''; searchSchedule();" 
+                      style="position: absolute; right: 10px; cursor: pointer; color: #999; font-size: 18px;"
+                      title="Xóa tìm kiếm">×</span>
+            </div>
+            <!-- KẾT THÚC Ô TÌM KIẾM -->
+            
+            <button class="btn-primary" onclick="openCreateScheduleModal()">
+                <i>➕</i> Tạo lịch
+            </button>
+            <button class="btn-info" onclick="createFullMonthSchedule()" style="background: #17a2b8;">
+                <i>📆</i> Tạo lịch cả tháng
+            </button>
+            <button class="btn-danger" onclick="clearAllSchedule()" style="background: #dc3545;">
+                <i>🗑️</i> Xóa tất cả
+            </button>
+        </div>
+    </div>
+
+    <!-- THÊM DÒNG NÀY ĐỂ HIỂN THỊ KẾT QUẢ TÌM KIẾM -->
+    <div id="scheduleSearchResult" style="margin-bottom: 10px; display: none;"></div>
+
+    <!-- Phần còn lại giữ nguyên -->
+    <div class="filter-tabs" id="scheduleViewTabs">
+        <button class="filter-tab active" onclick="setScheduleView('list', event)">Danh sách</button>
+        <button class="filter-tab" onclick="setScheduleView('week', event)">Tuần</button>
+        <button class="filter-tab" onclick="setScheduleView('month', event)">Tháng</button>
+    </div>
+
+    <!-- Thanh điều hướng lịch -->
+    <div id="scheduleNav" style="display: none; margin-bottom: 10px; gap: 8px; align-items: center; flex-wrap: wrap">
+        <button class="btn-icon" onclick="prevPeriod()"><i>⟨</i> Trước</button>
+        <button class="btn-icon" onclick="goToday()"><i>📍</i> Hôm nay</button>
+        <button class="btn-icon" onclick="nextPeriod()">Sau <i>⟩</i></button>
+    </div>
+
+    <!-- Danh sách lịch -->
+    <div class="schedule-list" id="scheduleList"></div>
+
+    <!-- Lưới lịch -->
+    <div id="calendarContainer" style="display: none">
+        <div id="calendarHeader" class="calendar-header"></div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+</div>
+
+    <!-- Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('scheduleModal')">&times;</span>
+            <h2><i>📅</i> <span id="modalTitle">Đăng ký lịch làm việc</span></h2>
+
+            <form id="scheduleForm" onsubmit="saveSchedule(event)">
+                <input type="hidden" id="scheduleId">
+
+                <div class="form-group">
+                    <label>Chọn ngày</label>
+                    <input type="date" id="scheduleDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Ca làm việc</label>
+                    <select id="scheduleShift" required>
+                        <option value="">Chọn ca</option>
+                        <option value="Sáng (8:00 - 12:00)">Sáng (8:00 - 12:00)</option>
+                        <option value="Chiều (13:00 - 17:00)">Chiều (13:00 - 17:00)</option>
+                        <option value="Tối (18:00 - 22:00)">Tối (18:00 - 22:00)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Ghi chú</label>
+                    <textarea id="scheduleNotes" rows="3" placeholder="Nhập ghi chú..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary btn-block">
+                    <i>✅</i> Lưu lịch
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Service Modal -->
+    <div id="serviceModal" class="modal">
+        <div class="modal-content" style="max-width:520px">
+            <span class="close-modal" onclick="closeModal('serviceModal')">×</span>
+            <h2><i>🛠️</i> <span id="serviceModalTitle">Thêm dịch vụ</span></h2>
+            <form id="serviceForm" onsubmit="saveService(event)">
+                <input type="hidden" id="serviceId">
+                <div class="form-group">
+                    <label>Tên dịch vụ</label>
+                    <input id="serviceName" required>
+                </div>
+                <div class="form-group">
+                    <label>Mô tả</label>
+                    <textarea id="serviceDesc" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Giá (VNĐ)</label>
+                    <input type="number" id="servicePrice" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Đơn vị</label>
+                    <input id="serviceUnit" placeholder="giờ / lần / bộ …">
+                </div>
+                <button type="submit" class="btn-primary btn-block">Lưu</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('editProfileModal')">&times;</span>
+            <h2><i>✏️</i> Chỉnh sửa thông tin</h2>
+
+            <form id="editProfileForm" onsubmit="saveProfileChanges(event)">
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" id="editName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input type="tel" id="editPhone" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Chuyên môn</label>
+                    <select id="editSpecialty" required>
+                        <option value="cleaning">Dọn dẹp</option>
+                        <option value="repair">Sửa chữa</option>
+                        <option value="appliance">Điện máy</option>
+                        <option value="plumbing">Sửa ống nước</option>
+                        <option value="all-rounder">Đa năng</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Kinh nghiệm (năm)</label>
+                    <input type="number" id="editExperience" min="0" max="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Ngày sinh</label>
+                    <input type="date" id="editDob">
+                </div>
+
+                <div class="form-group">
+                    <label>Địa chỉ</label>
+                    <input type="text" id="editAddress">
+                </div>
+
+                <div class="form-group">
+                    <label>Giới tính</label>
+                    <select id="editGender">
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                        <option value="Khác">Khác</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">Lưu thay đổi</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('changePasswordModal')">&times;</span>
+            <h2><i>🔐</i> Đổi mật khẩu</h2>
+
+            <form id="changePasswordForm" onsubmit="changePassword(event)">
+                <div class="form-group">
+                    <label>Mật khẩu hiện tại</label>
+                    <input type="password" id="currentPassword" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu mới</label>
+                    <input type="password" id="newPassword" required onkeyup="checkPasswordStrength(this.value)">
+                    <div class="password-strength">
+                        <div class="strength-bar" id="password-strength-bar"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu mới</label>
+                    <input type="password" id="confirmNewPassword" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Đổi mật khẩu</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div id="orderDetailModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-modal" onclick="closeModal('orderDetailModal')">&times;</span>
+            <h2><i>📋</i> Chi tiết đơn hàng</h2>
+
+            <div class="order-detail-content" id="orderDetailContent">
+                <!-- Order details will be loaded here -->
+            </div>
+
+            <div class="detail-actions">
+                <button class="btn-cancel" style="flex: 1;" onclick="closeModal('orderDetailModal')">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <span class="close-modal" onclick="closeModal('confirmModal')">&times;</span>
+            <h2><i>❓</i> Xác nhận</h2>
+            <p id="confirmMessage" style="text-align: center; margin: 20px 0; font-size: 1.1rem;">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            <div class="confirm-actions">
+                <button class="btn-cancel" onclick="closeModal('confirmModal')">Hủy</button>
+                <button class="btn-confirm" id="confirmBtn">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Income Detail Modal -->
+<div id="incomeDetailModal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <span class="close-modal" onclick="closeModal('incomeDetailModal')">&times;</span>
+        <h2><i>💰</i> Chi tiết thu nhập</h2>
+        
+        <div id="incomeDetailContent" style="white-space: pre-line; line-height: 1.8; margin: 20px 0; padding: 15px; background: #f8faff; border-radius: 10px;">
+            <!-- Income details will be loaded here -->
+        </div>
+        
+        <div class="detail-actions">
+            <button class="btn-primary" style="flex: 1;" onclick="calculateDetailedIncome(); showNotification('Đã cập nhật số liệu mới nhất', 'success')">
+                <i>🔄</i> Cập nhật
+            </button>
+            <button class="btn-cancel" style="flex: 1;" onclick="closeModal('incomeDetailModal')">
+                <i>🔒</i> Đóng
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Income Detail Modal -->
+<div id="incomeDetailModal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <span class="close-modal" onclick="closeModal('incomeDetailModal')">&times;</span>
+        <h2><i>💰</i> Chi tiết thu nhập</h2>
+        
+        <div id="incomeDetailContent" style="white-space: pre-line; line-height: 1.8; margin: 20px 0; padding: 15px; background: #f8faff; border-radius: 10px;">
+            <!-- Income details will be loaded here -->
+        </div>
+        
+        <div class="detail-actions">
+            <button class="btn-primary" style="flex: 1;" onclick="calculateDetailedIncome(); showNotification('Đã cập nhật số liệu mới nhất', 'success')">
+                <i>🔄</i> Cập nhật
+            </button>
+            <button class="btn-cancel" style="flex: 1;" onclick="closeModal('incomeDetailModal')">
+                <i>🔒</i> Đóng
+            </button>
+        </div>
+    </div>
+</div>
+
+    <script src="staff.js"></script>
+</body>
+</html>
